@@ -33,20 +33,9 @@ export default function Card({
         // Base styles
         "relative rounded-2xl bg-white dark:bg-slate-800/95",
         "border border-slate-200/90 dark:border-slate-700/80",
-        "shadow-card",
-<<<<<<< Updated upstream
-        // Optional hover lift
-        hover && [
-          "transition-all duration-200 cursor-pointer",
-          "hover:-translate-y-1 hover:shadow-card-hover hover:border-primary-200 dark:hover:border-slate-600",
-        ],
-        // Optional gradient top border
-=======
-        // Interactive hover lift
-        isInteractive && "hover-lift cursor-pointer",
-        // Optional gradient top border via pseudo element via inline style
->>>>>>> Stashed changes
-        gradientBorder && "overflow-hidden",
+        "depth-1 edge-light",
+        // Interactive hover lift (transform + pseudo-element shadow opacity)
+        isInteractive && "hover-lift",
         padding,
         className
       )}

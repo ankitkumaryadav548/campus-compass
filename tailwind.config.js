@@ -87,10 +87,13 @@ module.exports = {
         "3xl":  "1.5rem",
         "4xl":  "2rem",
       },
-      // Box shadows
+      // Box shadows (depth tokens mirror lib/motion/depthTokens.js)
       boxShadow: {
         card: "0 1px 3px 0 rgba(0,0,0,.07), 0 1px 2px -1px rgba(0,0,0,.07)",
         "card-hover": "0 10px 25px -5px rgba(99,102,241,.18), 0 4px 10px -6px rgba(99,102,241,.12)",
+        "depth-1": "0 2px 8px -1px rgba(79, 70, 229, 0.08), 0 1px 3px 0 rgba(79, 70, 229, 0.05)",
+        "depth-2": "0 8px 20px -4px rgba(79, 70, 229, 0.14), 0 3px 8px -2px rgba(79, 70, 229, 0.08)",
+        "depth-3": "0 18px 36px -8px rgba(79, 70, 229, 0.22), 0 6px 14px -4px rgba(79, 70, 229, 0.12)",
         glow: "0 0 20px rgba(99,102,241,.35)",
       },
       // Gradient backgrounds as bg utilities

@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useTheme } from "@/components/layout/ThemeProvider";
-import { WORLD_LAND_POLYGONS } from "@/lib/geo/worldLand110m";
 
 const DEG_TO_RAD = Math.PI / 180;
 const FRAME_INTERVAL_MS = 1000 / 30;
@@ -26,22 +25,23 @@ const SECONDARY_ROUTES = [
   { lat: -6.2, lon: 106.8, color: "#f43f5e" },
 ];
 
-// Precompute bounding boxes once so point-in-polygon checks stay under 1ms at mount
-const LAND_BOXES = WORLD_LAND_POLYGONS.map((poly) => {
-  let minLon = Infinity;
-  let maxLon = -Infinity;
-  let minLat = Infinity;
-  let maxLat = -Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const pt = poly[i];
-    if (!pt || pt.length < 2) continue;
-    if (pt[0] < minLon) minLon = pt[0];
-    if (pt[0] > maxLon) maxLon = pt[0];
-    if (pt[1] < minLat) minLat = pt[1];
-    if (pt[1] > maxLat) maxLat = pt[1];
-  }
-  return { poly, minLon, maxLon, minLat, maxLat };
-});
+function buildLandBoxes(polygons) {
+  return polygons.map((poly) => {
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const pt = poly[i];
+      if (!pt || pt.length < 2) continue;
+      if (pt[0] < minLon) minLon = pt[0];
+      if (pt[0] > maxLon) maxLon = pt[0];
+      if (pt[1] < minLat) minLat = pt[1];
+      if (pt[1] > maxLat) maxLat = pt[1];
+    }
+    return { poly, minLon, maxLon, minLat, maxLat };
+  });
+}
 
 function pointInPolygon(lon, lat, poly) {
   if (!poly || poly.length < 3) return false;
@@ -59,9 +59,9 @@ function pointInPolygon(lon, lat, poly) {
   return inside;
 }
 
-function isLand(lat, lon) {
-  for (let i = 0; i < LAND_BOXES.length; i++) {
-    const box = LAND_BOXES[i];
+function isLand(lat, lon, landBoxes) {
+  for (let i = 0; i < landBoxes.length; i++) {
+    const box = landBoxes[i];
     if (!box) continue;
     if (lon < box.minLon || lon > box.maxLon || lat < box.minLat || lat > box.maxLat) continue;
     if (pointInPolygon(lon, lat, box.poly)) return true;
@@ -102,7 +102,7 @@ function ringPointAt(angle, ringRadius, tilt, rotX, rotY) {
   return rotatePoint([rx, ry, rz], rotX * 0.45, rotY * 0.18);
 }
 
-function buildSpherePoints(count) {
+function buildSpherePoints(count, landBoxes = []) {
   const points = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i++) {
@@ -114,7 +114,7 @@ function buildSpherePoints(count) {
 
     const latDeg = Math.asin(-y) / DEG_TO_RAD;
     const lonDeg = Math.atan2(x, z) / DEG_TO_RAD;
-    points.push({ vec: [x, y, z], land: isLand(latDeg, lonDeg) });
+    points.push({ vec: [x, y, z], land: landBoxes.length > 0 && isLand(latDeg, lonDeg, landBoxes) });
   }
   return points;
 }
@@ -239,7 +239,8 @@ export default function Hero3DGlobe({ className = "" }) {
       return;
     }
 
-    const spherePoints = buildSpherePoints(2200);
+    let mounted = true;
+    let spherePoints = buildSpherePoints(2200);
     const graticule = buildGraticuleLines();
     const allArcs = [
       ...SECONDARY_ROUTES.map((route) => ({
@@ -726,7 +727,19 @@ export default function Hero3DGlobe({ className = "" }) {
     drawFrame(performance.now());
     startLoop();
 
+    // Load map polygons dynamically so initial SSR/bundle stays small
+    import("@/lib/map/worldLand110m")
+      .then((mod) => {
+        if (!mounted || !mod?.WORLD_LAND_POLYGONS) return;
+        spherePoints = buildSpherePoints(2200, buildLandBoxes(mod.WORLD_LAND_POLYGONS));
+        drawFrame(performance.now());
+      })
+      .catch((err) => {
+        console.error("Failed to load globe map data:", err);
+      });
+
     return () => {
+      mounted = false;
       stopLoop();
       resizeObserver.disconnect();
       io.disconnect();

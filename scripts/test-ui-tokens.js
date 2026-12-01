@@ -3,6 +3,8 @@
 
 import { MOTION_CONFIG } from "../lib/motion/config.js";
 import { GLASS_TOKENS } from "../lib/motion/glassTokens.js";
+import { DEPTH_TOKENS } from "../lib/motion/depthTokens.js";
+import { MODULE_ACCENTS } from "../lib/ui/moduleAccents.js";
 
 function srgbToLinear(c) {
   const v = c / 255;
@@ -111,6 +113,62 @@ for (const mode of ["light", "dark"]) {
 
 console.log(`✓ WCAG AA text contrast verified across all worst-case backdrops`);
 console.log(`  Lowest contrast ratio found: ${lowestRatio.toFixed(2)}:1 (${lowestRatioDetail})`);
+
+// 5. Depth Tokens Verification (levels 0..3, increasing offset/blur, alpha <= 0.35, light + dark)
+const depthLevels = [0, 1, 2, 3];
+for (const mode of ["light", "dark"]) {
+  let prevOffset = -1;
+  let prevBlur = -1;
+  for (const level of depthLevels) {
+    const entry = DEPTH_TOKENS.levels[level]?.[mode];
+    if (!entry) {
+      passed = false;
+      failures.push(`Missing depth level ${level} for ${mode} mode`);
+      continue;
+    }
+    if (entry.offsetY <= prevOffset || entry.blur <= prevBlur) {
+      passed = false;
+      failures.push(
+        `Depth level ${level} (${mode}) must increase offsetY and blur strictly (got offsetY=${entry.offsetY}, blur=${entry.blur})`
+      );
+    }
+    if (entry.alpha > 0.35) {
+      passed = false;
+      failures.push(`Depth level ${level} (${mode}) alpha ${entry.alpha} exceeds max 0.35`);
+    }
+    prevOffset = entry.offsetY;
+    prevBlur = entry.blur;
+  }
+  if (!DEPTH_TOKENS.edgeLight?.[mode]) {
+    passed = false;
+    failures.push(`Missing edgeLight token for ${mode} mode`);
+  }
+}
+if (passed) {
+  console.log("✓ Depth elevation levels 0-3 verified for light & dark modes (alpha <= 0.35)");
+}
+
+// 6. Module Accents Verification (all 5 areas have complete static Tailwind class strings)
+const requiredAreas = ["guides", "checklist", "food", "community", "chat"];
+const requiredAccentKeys = ["iconBg", "iconText", "iconRing", "topEdge"];
+for (const area of requiredAreas) {
+  const accent = MODULE_ACCENTS[area];
+  if (!accent) {
+    passed = false;
+    failures.push(`Missing module accent entry for "${area}"`);
+    continue;
+  }
+  for (const key of requiredAccentKeys) {
+    const val = accent[key];
+    if (typeof val !== "string" || !val.trim() || val.includes("${")) {
+      passed = false;
+      failures.push(`Invalid static Tailwind class string for ${area}.${key}`);
+    }
+  }
+}
+if (passed) {
+  console.log(`✓ Module accents verified for all ${requiredAreas.length} areas`);
+}
 
 if (!passed) {
   console.error("\n❌ UI Token Tests Failed:");

@@ -250,6 +250,8 @@ app/
 components/
   ui/
     GlassCard.jsx
+    Tilt3DCard.jsx
+    Hero3DGlobe.jsx
   motion/
     MotionProvider.jsx
     FadeIn.jsx
@@ -258,6 +260,15 @@ components/
     PageEnter.jsx
   layout/
   modules/
+    auth/
+      AuthShowcasePanel.jsx
+    landing/
+      Hero.jsx
+      ProblemStrip.jsx
+      FeatureGrid.jsx
+      PersonalizationDemo.jsx
+      HowItWorks.jsx
+      FinalCta.jsx
     community/
       chat/
     notifications/
@@ -265,6 +276,13 @@ lib/
   motion/
     config.js
     glassTokens.js
+    depthTokens.js
+  landing/
+    content.js
+  ui/
+    moduleAccents.js
+  map/
+    worldLand110m.js
   mongodb.js
   auth.js
   personalization.js
@@ -277,8 +295,6 @@ lib/
   notificationText.js
   utils.js
   geo.js
-  geo/
-    worldLand110m.js
   placeFilters.js
   places.js
   osm/
@@ -306,6 +322,7 @@ scripts/
   migrate-places.js
   test-food-logic.js
   test-ui-tokens.js
+  test-landing-content.js
 public/
 ```
 
@@ -345,8 +362,14 @@ Sticky, glass/blur effect, active link highlight, mobile hamburger menu.
 ### Layout
 Sidebar on desktop dashboard, bottom or drawer navigation on mobile.
 
-### Landing Page
-Strong headline, gradient background, CTA buttons, feature cards, "How it works" section.
+### Landing Page & Copy Rules
+- Section modules live in `components/modules/landing/` (`Hero`, `ProblemStrip`, `FeatureGrid`, `PersonalizationDemo`, `HowItWorks`, `FinalCta`) with static copy in `lib/landing/content.js`.
+- **Copy rules:** sentence case, plain verbs, specific; no all-caps labels; no eyebrow label above every heading; no `->` arrows on buttons; no single highlighted word inside headlines; numbered markers only for genuine sequences (`How it works`); buttons say exactly what happens (e.g. `"Create your account"`); no invented statistics, percentages, testimonials, logos, or claims.
+- **Globe:** `Hero3DGlobe` loads via `next/dynamic` (`ssr: false`) with a matching-size placeholder and dynamically imports `lib/map/worldLand110m.js`.
+
+### Depth System & Module Accents
+- **Depth tokens (`lib/motion/depthTokens.js`):** Primary-hue tinted elevation levels `0`–`3` (`alpha <= 0.35`, strictly increasing offset & blur) for light/dark modes, plus 1px top `edgeLight`. Exposed via `.depth-1`, `.depth-2`, `.depth-3`, `.edge-light` in `globals.css` and `tailwind.config.js`. Never animate shadows directly; `.hover-lift` fades a `::before` shadow pseudo-element opacity alongside `translateY(-2px)`.
+- **Module accents (`lib/ui/moduleAccents.js`):** Full static Tailwind strings per area (`guides` indigo, `checklist` emerald, `food` amber, `community` teal, `chat` sky), applied only to icon badges and thin top edges.
 
 ### Motion & Glass (Motion Foundation 2.0)
 - **Durations:** fast 150ms, base 250ms, slow 400ms (nothing above 600ms). Centralized in `lib/motion/config.js`.
@@ -421,7 +444,8 @@ Semantic HTML, alt text, aria-labels, keyboard navigation, sufficient contrast.
   please confirm with the staff before ordering"). Give students an easy link to
   "Fix or add details on OpenStreetMap".
 - Chatbot answers come strictly from the app's verified data context (profile facts, guides, checklist, glossary) and must clearly state when information is sample data. Guides referenced must show their last verified date.
-- Landing page globe land polygons (`lib/geo/worldLand110m.js`) use simplified Natural Earth 1:110m Physical Vectors (`ne_110m_land` via `world-atlas@2`), which are in the Public Domain.
+- Landing page globe land polygons (`lib/map/worldLand110m.js`) use simplified Natural Earth 1:110m Physical Vectors (`ne_110m_land` via `world-atlas@2`), which are in the Public Domain.
+- Landing page `"Example"` cards (`Hero` and `PersonalizationDemo`) show illustrative examples only, not real user data or live statistics.
 
 ---
 
