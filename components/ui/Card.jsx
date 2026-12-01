@@ -4,16 +4,22 @@
 import { isValidElement } from "react";
 import { cn } from "@/lib/utils";
 
+const VARIANT_CLASSES = {
+  default: "bg-white dark:bg-slate-800/95 border border-slate-200/90 dark:border-slate-700/80 depth-1 edge-light",
+  raised: "bg-white dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 depth-2 edge-light",
+  flat: "bg-white dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700/80 shadow-none",
+};
+
 /**
- * Card – rounded-2xl container with optional:
- *   - interactive: boolean prop applying hover-lift (translateY -2px, stronger border & shadow)
- *   - hover: alias for interactive
- *   - gradient top border (pass gradientBorder prop)
- *   - icon badge (pass icon prop)
- *   - padding override
+ * Card – rounded-2xl container supporting:
+ *   - variant: "default" (depth-1) | "raised" (depth-2) | "flat" (no elevation)
+ *   - interactive / hover: applies hover-lift (translateY -2px + pseudo-element shadow fade)
+ *   - gradientBorder + accentClass: thin 1px/4px top accent edge
+ *   - icon / iconBg / iconColor: optional icon badge
  */
 export default function Card({
   children,
+  variant = "default",
   className,
   hover = false,
   interactive = false,
@@ -30,21 +36,18 @@ export default function Card({
   return (
     <div
       className={cn(
-        // Base styles
-        "relative rounded-2xl bg-white dark:bg-slate-800/95",
-        "border border-slate-200/90 dark:border-slate-700/80",
-        "depth-1 edge-light",
-        // Interactive hover lift (transform + pseudo-element shadow opacity)
+        "relative rounded-2xl",
+        VARIANT_CLASSES[variant] || VARIANT_CLASSES.default,
         isInteractive && "hover-lift",
         padding,
         className
       )}
       {...props}
     >
-      {/* Gradient top border stripe */}
+      {/* Thin top accent stripe */}
       {gradientBorder && (
         <div
-          className={cn("absolute inset-x-0 top-0 h-1 rounded-t-2xl", accentClass)}
+          className={cn("absolute inset-x-4 top-0 h-1 rounded-b-full", accentClass)}
           aria-hidden="true"
         />
       )}

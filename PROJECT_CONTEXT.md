@@ -249,6 +249,7 @@ app/
     admin/
 components/
   ui/
+    DrawCheckbox.jsx
     GlassCard.jsx
     Tilt3DCard.jsx
     Hero3DGlobe.jsx
@@ -369,6 +370,12 @@ Sidebar on desktop dashboard, bottom or drawer navigation on mobile.
 
 ### Depth System & Module Accents
 - **Depth tokens (`lib/motion/depthTokens.js`):** Primary-hue tinted elevation levels `0`–`3` (`alpha <= 0.35`, strictly increasing offset & blur) for light/dark modes, plus 1px top `edgeLight`. Exposed via `.depth-1`, `.depth-2`, `.depth-3`, `.edge-light` in `globals.css` and `tailwind.config.js`. Never animate shadows directly; `.hover-lift` fades a `::before` shadow pseudo-element opacity alongside `translateY(-2px)`.
+- **Working-page hierarchy (`Card` variants `raised` | `default` | `flat`):**
+  - `depth-2` + `edge-light` (`variant="raised"`): primary focus area per working page (Dashboard welcome banner, Dashboard `"Do this next"`, Guides overview cards, active Guide detail card).
+  - `depth-1` + `edge-light` (`variant="default"`): supporting cards (Dashboard stat/guide/buddy/event/food/profile cards, Checklist progress/completion summary, Guide documents/providers/tips/verification cards).
+  - Flat / `depth-0` (`variant="flat"`): individual list rows (`ChecklistItemCard`, `StepCard`, rows inside `"Do this next"`).
+  - No tilt (`Tilt3DCard`) and no glassmorphism on working-page content cards.
+- **Mount-once entrance rule:** Working-page `Stagger` entrances play strictly on first mount per pathname and must never replay on `router.refresh()`, data re-renders, or return navigation. Guarded by `DashboardMountEntrance` (`DashboardMountItem`) in `components/modules/dashboard/DashboardMountEntrance.jsx` (used on `app/dashboard/page.jsx`).
 - **Module accents (`lib/ui/moduleAccents.js`):** Full static Tailwind strings per area (`guides` indigo, `checklist` emerald, `food` amber, `community` teal, `chat` sky), applied only to icon badges and thin top edges.
 
 ### Motion & Glass (Motion Foundation 2.0)

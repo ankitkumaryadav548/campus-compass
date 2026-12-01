@@ -2,8 +2,9 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { MOTION_CONFIG } from "@/lib/motion/config";
 import CountUp from "@/components/motion/CountUp";
 
 const colorMap = {
@@ -34,19 +35,26 @@ export default function ProgressBar({
 }) {
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, margin: "0px 0px -40px 0px" });
+  const prefersReducedMotion = useReducedMotion();
 
   const clampedValue = Math.min(100, Math.max(0, value));
   const heights = { sm: "h-1.5", md: "h-2.5", lg: "h-4" };
+  const targetScale = clampedValue / 100;
 
   return (
     <div ref={containerRef} className={cn("w-full", className)}>
       {showLabel && (
         <div className="flex justify-between items-center mb-1">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-slate-600 dark:text-slate-300">
             {label || "Progress"}
           </span>
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <CountUp value={Math.round(clampedValue)} suffix="%" />
+          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <CountUp
+              value={Math.round(clampedValue)}
+              duration={MOTION_CONFIG.durations.countUpChange}
+              changeDuration={MOTION_CONFIG.durations.countUpChange}
+              suffix="%"
+            />
           </span>
         </div>
       )}
@@ -65,9 +73,12 @@ export default function ProgressBar({
             "h-full rounded-full origin-left",
             colorMap[color] || colorMap.primary
           )}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: isInView ? clampedValue / 100 : 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: prefersReducedMotion || isInView ? targetScale : 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0.01 : MOTION_CONFIG.durations.countUpChange / 1000,
+            ease: MOTION_CONFIG.easings.easeOut,
+          }}
           style={{ width: "100%" }}
         />
       </div>

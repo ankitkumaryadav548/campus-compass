@@ -18,7 +18,7 @@ import {
 import { getArrivalDayInfo, getDeadlineInfo } from "@/lib/dashboard";
 
 import AppShell from "@/components/layout/AppShell";
-import DashboardFadeIn from "@/components/modules/dashboard/DashboardFadeIn";
+import { DashboardMountEntrance, DashboardMountItem } from "@/components/modules/dashboard/DashboardMountEntrance";
 import DashboardHeader from "@/components/modules/dashboard/DashboardHeader";
 import DashboardStats from "@/components/modules/dashboard/DashboardStats";
 import PendingTasks from "@/components/modules/dashboard/PendingTasks";
@@ -122,19 +122,17 @@ export default async function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Welcome Header */}
-        <DashboardFadeIn delay={0.05}>
+      <DashboardMountEntrance className="space-y-6 max-w-7xl mx-auto">
+        <DashboardMountItem>
           <DashboardHeader
             name={user.name}
             country={user.country}
             regionGroup={user.regionGroup}
             arrivalInfo={arrivalInfo}
           />
-        </DashboardFadeIn>
+        </DashboardMountItem>
 
-        {/* 3 Metric Progress Cards */}
-        <DashboardFadeIn delay={0.1}>
+        <DashboardMountItem>
           <DashboardStats
             checklistDone={checklistDoneCount}
             checklistTotal={checklistItems.length}
@@ -142,51 +140,36 @@ export default async function DashboardPage() {
             guideStepsTotal={totalGuideSteps}
             arrivalInfo={arrivalInfo}
           />
-        </DashboardFadeIn>
+        </DashboardMountItem>
 
-        {/* Main Two-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Left Column (Primary Tasks & Guides) */}
+        <DashboardMountItem className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           <div className="lg:col-span-2 space-y-6">
-            <DashboardFadeIn delay={0.15}>
-              <PendingTasks items={pendingTasks} />
-            </DashboardFadeIn>
+            <PendingTasks items={pendingTasks} />
 
-            <DashboardFadeIn delay={0.2}>
-              <GuideCards
-                simGuide={simGuide}
-                bankGuide={bankGuide}
-                country={user.country}
-                showGenericBanner={showGenericBanner}
-                bannerText={bannerText}
-              />
-            </DashboardFadeIn>
+            <GuideCards
+              simGuide={simGuide}
+              bankGuide={bankGuide}
+              country={user.country}
+              showGenericBanner={showGenericBanner}
+              bannerText={bannerText}
+            />
 
-            <DashboardFadeIn delay={0.25}>
-              <FoodCards userDiet={user.diet} />
-            </DashboardFadeIn>
+            <FoodCards userDiet={user.diet} />
           </div>
 
-          {/* Right Column (Community, Events & Profile) */}
           <div className="space-y-6">
-            <DashboardFadeIn delay={0.15}>
-              <BuddyList
-                buddies={topBuddies}
-                userLanguages={user.languages}
-                userCountry={user.country}
-              />
-            </DashboardFadeIn>
+            <BuddyList
+              buddies={topBuddies}
+              userLanguages={user.languages}
+              userCountry={user.country}
+            />
 
-            <DashboardFadeIn delay={0.2}>
-              <EventList events={upcomingEvents} />
-            </DashboardFadeIn>
+            <EventList events={upcomingEvents} />
 
-            <DashboardFadeIn delay={0.25}>
-              <ProfileCard user={user} />
-            </DashboardFadeIn>
+            <ProfileCard user={user} />
           </div>
-        </div>
-      </div>
+        </DashboardMountItem>
+      </DashboardMountEntrance>
     </AppShell>
   );
 }
