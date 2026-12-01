@@ -16,8 +16,10 @@ export default function Card({
   className,
   hover = false,
   gradientBorder = false,
+  accentClass = "bg-gradient-primary",
   icon: Icon,
-  iconColor = "text-primary-600",
+  iconColor = "text-primary-600 dark:text-primary-400",
+  iconBg = "bg-primary-50 dark:bg-primary-900/30",
   padding = "p-6",
   ...props
 }) {
@@ -25,15 +27,15 @@ export default function Card({
     <div
       className={cn(
         // Base styles
-        "relative rounded-2xl bg-white dark:bg-slate-800",
-        "border border-slate-200 dark:border-slate-700",
+        "relative rounded-2xl bg-white dark:bg-slate-800/95",
+        "border border-slate-200/90 dark:border-slate-700/80",
         "shadow-card",
         // Optional hover lift
         hover && [
           "transition-all duration-200 cursor-pointer",
-          "hover:-translate-y-1 hover:shadow-card-hover",
+          "hover:-translate-y-1 hover:shadow-card-hover hover:border-primary-200 dark:hover:border-slate-600",
         ],
-        // Optional gradient top border via pseudo element via inline style
+        // Optional gradient top border
         gradientBorder && "overflow-hidden",
         padding,
         className
@@ -43,7 +45,7 @@ export default function Card({
       {/* Gradient top border stripe */}
       {gradientBorder && (
         <div
-          className="absolute inset-x-0 top-0 h-1 bg-gradient-primary rounded-t-2xl"
+          className={cn("absolute inset-x-0 top-0 h-1 rounded-t-2xl", accentClass)}
           aria-hidden="true"
         />
       )}
@@ -53,7 +55,8 @@ export default function Card({
         <div
           className={cn(
             "mb-4 inline-flex items-center justify-center",
-            "w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/30",
+            "w-11 h-11 rounded-xl",
+            iconBg,
             iconColor
           )}
         >

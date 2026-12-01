@@ -269,6 +269,8 @@ lib/
   notificationText.js
   utils.js
   geo.js
+  geo/
+    worldLand110m.js
   placeFilters.js
   places.js
   osm/
@@ -401,6 +403,7 @@ Semantic HTML, alt text, aria-labels, keyboard navigation, sufficient contrast.
   please confirm with the staff before ordering"). Give students an easy link to
   "Fix or add details on OpenStreetMap".
 - Chatbot answers come strictly from the app's verified data context (profile facts, guides, checklist, glossary) and must clearly state when information is sample data. Guides referenced must show their last verified date.
+- Landing page globe land polygons (`lib/geo/worldLand110m.js`) use simplified Natural Earth 1:110m Physical Vectors (`ne_110m_land` via `world-atlas@2`), which are in the Public Domain.
 
 ---
 
