@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Card – rounded-2xl container with optional:
- *   - hover lift animation
+ *   - interactive: boolean prop applying hover-lift (translateY -2px, stronger border & shadow)
+ *   - hover: alias for interactive
  *   - gradient top border (pass gradientBorder prop)
  *   - icon badge (pass icon prop)
  *   - padding override
@@ -15,6 +16,7 @@ export default function Card({
   children,
   className,
   hover = false,
+  interactive = false,
   gradientBorder = false,
   accentClass = "bg-gradient-primary",
   icon: Icon,
@@ -23,6 +25,8 @@ export default function Card({
   padding = "p-6",
   ...props
 }) {
+  const isInteractive = interactive || hover;
+
   return (
     <div
       className={cn(
@@ -30,12 +34,18 @@ export default function Card({
         "relative rounded-2xl bg-white dark:bg-slate-800/95",
         "border border-slate-200/90 dark:border-slate-700/80",
         "shadow-card",
+<<<<<<< Updated upstream
         // Optional hover lift
         hover && [
           "transition-all duration-200 cursor-pointer",
           "hover:-translate-y-1 hover:shadow-card-hover hover:border-primary-200 dark:hover:border-slate-600",
         ],
         // Optional gradient top border
+=======
+        // Interactive hover lift
+        isInteractive && "hover-lift cursor-pointer",
+        // Optional gradient top border via pseudo element via inline style
+>>>>>>> Stashed changes
         gradientBorder && "overflow-hidden",
         padding,
         className

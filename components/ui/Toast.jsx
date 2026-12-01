@@ -54,14 +54,14 @@ export function ToastProvider({ children }) {
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, x: 60, scale: 0.9 }}
+              initial={{ opacity: 0, x: 40, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 60, scale: 0.9 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, x: 40, scale: 0.96 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
                 "pointer-events-auto flex items-start gap-3 min-w-[260px] max-w-sm",
-                "bg-white dark:bg-slate-800 rounded-xl shadow-xl",
-                "border border-slate-200 dark:border-slate-700 border-l-4",
+                "glass-panel rounded-xl shadow-xl",
+                "border border-slate-200/70 dark:border-slate-800/70 border-l-4",
                 BORDER[toast.type] || BORDER.info,
                 "px-4 py-3"
               )}

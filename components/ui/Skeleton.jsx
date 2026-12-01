@@ -1,5 +1,5 @@
 // components/ui/Skeleton.jsx
-// Shimmer loading placeholder – use where real data is loading.
+// Shimmer loading placeholder – transform-based pseudo-element shimmer.
 
 import { cn } from "@/lib/utils";
 
@@ -15,8 +15,8 @@ export default function Skeleton({ className, ...props }) {
         "rounded-xl bg-slate-200 dark:bg-slate-700",
         "relative overflow-hidden",
         "before:absolute before:inset-0",
-        "before:bg-gradient-to-r before:from-transparent before:via-white/40 before:to-transparent",
-        "before:animate-shimmer before:translate-x-[-100%]",
+        "before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent",
+        "before:animate-shimmer",
         className
       )}
       {...props}

@@ -4,8 +4,6 @@ import { useState, useEffect } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RegionTagInput from "../shared/RegionTagInput";
-import StringListEditor from "../shared/StringListEditor";
-import { ADMIN_CONFIG } from "@/lib/admin/config";
 
 export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }) {
   const isEdit = Boolean(item?._id);
@@ -15,11 +13,8 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    category: "before_arrival",
-    applicableRegions: ["ALL"],
-    applicableVisaTypes: [],
-    isEssential: true,
-    priority: 1,
+    region: ["ALL"],
+    deadlineOffsetDays: 30,
   });
 
   useEffect(() => {
@@ -27,21 +22,15 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
       setFormData({
         title: item.title || "",
         description: item.description || "",
-        category: item.category || "before_arrival",
-        applicableRegions: item.applicableRegions || ["ALL"],
-        applicableVisaTypes: item.applicableVisaTypes || [],
-        isEssential: item.isEssential !== undefined ? item.isEssential : true,
-        priority: item.priority || 1,
+        region: item.region && item.region.length > 0 ? item.region : ["ALL"],
+        deadlineOffsetDays: item.deadlineOffsetDays !== undefined && item.deadlineOffsetDays !== null ? item.deadlineOffsetDays : 30,
       });
     } else {
       setFormData({
         title: "",
         description: "",
-        category: "before_arrival",
-        applicableRegions: ["ALL"],
-        applicableVisaTypes: [],
-        isEssential: true,
-        priority: 1,
+        region: ["ALL"],
+        deadlineOffsetDays: 30,
       });
     }
     setError("");
@@ -56,10 +45,17 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
       const url = isEdit ? `/api/admin/checklist/${item._id}` : "/api/admin/checklist";
       const method = isEdit ? "PATCH" : "POST";
 
+      const payload = {
+        title: formData.title,
+        description: formData.description,
+        region: formData.region && formData.region.length > 0 ? formData.region : ["ALL"],
+        deadlineOffsetDays: Number(formData.deadlineOffsetDays) || 30,
+      };
+
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -77,6 +73,13 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRegionChange = (tags) => {
+    setFormData((prev) => ({
+      ...prev,
+      region: tags && tags.length > 0 ? tags : ["ALL"],
+    }));
   };
 
   return (
@@ -109,23 +112,6 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Category *
-          </label>
-          <select
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs uppercase"
-          >
-            {ADMIN_CONFIG.CHECKLIST_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat.replace("_", " ").toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Description
           </label>
           <textarea
@@ -138,28 +124,22 @@ export default function ChecklistModal({ isOpen, onClose, onSaved, item = null }
         </div>
 
         <RegionTagInput
-          value={formData.applicableRegions}
-          onChange={(tags) => setFormData({ ...formData, applicableRegions: tags })}
+          value={formData.region}
+          onChange={handleRegionChange}
         />
 
-        <StringListEditor
-          label="Applicable Visa Types"
-          placeholder="e.g. Student Visa"
-          value={formData.applicableVisaTypes}
-          onChange={(types) => setFormData({ ...formData, applicableVisaTypes: types })}
-        />
-
-        <div className="flex items-center gap-2 pt-1">
-          <input
-            type="checkbox"
-            id="isEssential"
-            checked={formData.isEssential}
-            onChange={(e) => setFormData({ ...formData, isEssential: e.target.checked })}
-            className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
-          />
-          <label htmlFor="isEssential" className="text-xs font-medium text-slate-700 dark:text-slate-300">
-            Mark as Essential Task (Highlight in student dashboard)
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Deadline Offset (Days from arrival)
           </label>
+          <input
+            type="number"
+            min={0}
+            max={365}
+            value={formData.deadlineOffsetDays}
+            onChange={(e) => setFormData({ ...formData, deadlineOffsetDays: e.target.value })}
+            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+          />
         </div>
 
         <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">

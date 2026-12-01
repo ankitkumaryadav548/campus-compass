@@ -9,6 +9,15 @@
 
 /* ── Base layer: typography & scrollbar ───────────────────────────────── */
 @layer base {
+  :root {
+    /* Motion tokens matching lib/motion/config.js */
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 400ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -59,23 +68,12 @@
 
 /* ── Utility layer: extra utilities ──────────────────────────────────── */
 @layer utilities {
-  /* Shimmer animation for Skeleton component */
-  .animate-shimmer {
-    animation: shimmer 1.6s infinite linear;
-    background: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(255, 255, 255, 0.5) 50%,
-      transparent 100%
-    );
-    background-size: 468px 100%;
-  }
-
   /* Safe area padding for mobile bottom nav */
   .safe-area-pb {
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
+<<<<<<< Updated upstream
   /* CSS 3D depth helpers for interactive cards */
   .perspective-1000 {
     perspective: 1000px;
@@ -84,5 +82,170 @@
   .preserve-3d {
     transform-style: preserve-3d;
   }
+=======
+  /* Interactive hover lift for cards (200ms translateY -2px) */
+  .hover-lift {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.18), 0 4px 10px -6px rgba(99, 102, 241, 0.12);
+    border-color: rgba(99, 102, 241, 0.35);
+  }
+
+  /* Transform-based shimmer for Skeleton (never animates background-position) */
+  .animate-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .animate-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    animation: shimmer 1.5s infinite linear;
+  }
+  .dark .animate-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.10) 50%,
+      transparent 100%
+    );
+  }
+}
+
+/* ── Glassmorphism system (tokens defined in lib/motion/glassTokens.js) ─ */
+.glass-bar {
+  background-color: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(226, 232, 240, 0.65);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+.dark .glass-bar {
+  background-color: rgba(15, 23, 42, 0.75);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.35);
+}
+
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(226, 232, 240, 0.80);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+.dark .glass-panel {
+  background-color: rgba(15, 23, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+}
+
+.glass-float {
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid rgba(226, 232, 240, 0.60);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+.dark .glass-float {
+  background-color: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ── Solid surface fallbacks for glass (unsupported, reduced transparency, high contrast) ── */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-bar, .glass-panel, .glass-float {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #ffffff !important;
+  }
+  .dark .glass-bar, .dark .glass-panel, .dark .glass-float {
+    background-color: #0f172a !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .glass-bar, .glass-panel, .glass-float {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #ffffff !important;
+  }
+  .dark .glass-bar, .dark .glass-panel, .dark .glass-float {
+    background-color: #0f172a !important;
+  }
+}
+
+/* Dev simulation class for no-blur / solid fallback testing */
+.simulate-no-blur .glass-bar,
+.simulate-no-blur .glass-panel,
+.simulate-no-blur .glass-float {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: #ffffff !important;
+}
+.simulate-no-blur.dark .glass-bar,
+.simulate-no-blur.dark .glass-panel,
+.simulate-no-blur.dark .glass-float,
+.dark .simulate-no-blur .glass-bar,
+.dark .simulate-no-blur .glass-panel,
+.dark .simulate-no-blur .glass-float {
+  background-color: #0f172a !important;
+}
+
+/* ── Reduced motion overrides (OS media query & dev simulation class) ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .animate-float,
+  .animate-pop,
+  .animate-shake,
+  .animate-blob,
+  .hover-lift:hover {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .animate-shimmer::after {
+    display: none !important;
+  }
+}
+
+.simulate-reduced-motion *,
+.simulate-reduced-motion *::before,
+.simulate-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+}
+
+.simulate-reduced-motion .animate-float,
+.simulate-reduced-motion .animate-pop,
+.simulate-reduced-motion .animate-shake,
+.simulate-reduced-motion .animate-blob,
+.simulate-reduced-motion .hover-lift:hover {
+  animation: none !important;
+  transform: none !important;
+}
+
+.simulate-reduced-motion .animate-shimmer::after {
+  display: none !important;
+>>>>>>> Stashed changes
 }
 

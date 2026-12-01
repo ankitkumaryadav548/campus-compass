@@ -103,8 +103,28 @@ module.exports = {
       // Animation keyframes
       keyframes: {
         shimmer: {
-          "0%":   { backgroundPosition: "-468px 0" },
-          "100%": { backgroundPosition: "468px 0"  },
+          "0%":   { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)"  },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%":      { transform: "translateY(-4px)" },
+        },
+        pop: {
+          "0%":   { transform: "scale(0.85)" },
+          "60%":  { transform: "scale(1.08)" },
+          "100%": { transform: "scale(1)" },
+        },
+        shake: {
+          "0%, 100%": { transform: "rotate(0deg)" },
+          "20%":      { transform: "rotate(-12deg)" },
+          "40%":      { transform: "rotate(10deg)" },
+          "60%":      { transform: "rotate(-8deg)" },
+          "80%":      { transform: "rotate(4deg)" },
+        },
+        "draw-check": {
+          "0%":   { strokeDashoffset: "24", opacity: "0" },
+          "100%": { strokeDashoffset: "0", opacity: "1" },
         },
         "fade-up": {
           "0%":   { opacity: "0", transform: "translateY(16px)" },
@@ -121,10 +141,23 @@ module.exports = {
         },
       },
       animation: {
-        shimmer:  "shimmer 1.5s infinite linear",
-        "fade-up":"fade-up .5s ease-out forwards",
+        shimmer:   "shimmer 1.5s infinite linear",
+        float:     "float 4s ease-in-out infinite",
+        pop:       "pop 250ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
+        shake:     "shake 400ms ease-in-out",
+        "draw-check": "draw-check 300ms ease-out forwards",
+        "fade-up": "fade-up .5s ease-out forwards",
         "scale-in":"scale-in .2s ease-out forwards",
-        blob:     "blob 7s infinite ease-in-out",
+        blob:      "blob 7s infinite ease-in-out",
+      },
+      transitionDuration: {
+        fast: "150ms",
+        base: "250ms",
+        slow: "400ms",
+      },
+      transitionTimingFunction: {
+        "ease-out-custom": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "ease-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
     },
   },

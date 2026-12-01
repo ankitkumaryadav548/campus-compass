@@ -88,6 +88,33 @@ async function migrateAdmin() {
     console.warn("  Report index error:", err.message);
   }
 
+  // 4. Check and backfill missing or empty region on guides, checklistitems, events
+  console.log("\n🌍 Checking region field on guides, checklistitems, and events...");
+  const collectionsToCheck = [
+    { name: "guides", coll: guidesCollection },
+    { name: "checklistitems", coll: db.collection("checklistitems") },
+    { name: "events", coll: db.collection("events") },
+  ];
+
+  for (const { name, coll } of collectionsToCheck) {
+    const missingDocs = await coll
+      .find({
+        $or: [
+          { region: { $exists: false } },
+          { region: null },
+          { region: { $size: 0 } },
+        ],
+      })
+      .project({ _id: 1, title: 1 })
+      .toArray();
+
+    console.log(`  Collection '${name}': ${missingDocs.length} documents missing or empty 'region'`);
+    for (const doc of missingDocs) {
+      console.log(`    - Setting region: ["ALL"] on "${doc.title || doc._id}"`);
+      await coll.updateOne({ _id: doc._id }, { $set: { region: ["ALL"] } });
+    }
+  }
+
   console.log("\n🎉 Admin Migration completed successfully!");
   await mongoose.disconnect();
 }

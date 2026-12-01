@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   CheckSquare,
@@ -58,16 +59,28 @@ function NavItem({ href, icon: Icon, label, alert = false, hasBadge = false }) {
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 relative",
+        "relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors z-0",
         active
           ? alert
-            ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
-            : "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"
+            ? "text-amber-700 dark:text-amber-300 font-semibold"
+            : "text-primary-700 dark:text-primary-300 font-semibold"
           : alert
-          ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+          ? "text-amber-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
           : "text-slate-600 hover:bg-slate-100 hover:text-primary-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-primary-400"
       )}
     >
+      {active && (
+        <motion.div
+          layoutId="sidebar-active-indicator"
+          className={cn(
+            "absolute inset-0 rounded-xl -z-10",
+            alert
+              ? "bg-amber-50 dark:bg-amber-950/40 border border-amber-200/50 dark:border-amber-800/40"
+              : "bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800/30"
+          )}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        />
+      )}
       <Icon
         size={18}
         aria-hidden="true"
@@ -195,7 +208,7 @@ export default function Sidebar() {
       {/* ── Mobile bottom navigation bar ─────────────────────────── */}
       <nav
         aria-label="Bottom navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex justify-around items-center h-16 safe-area-pb"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-slate-200/60 dark:border-slate-800/60 flex justify-around items-center h-16 safe-area-pb"
       >
         {PRIMARY_NAV_ITEMS.map(({ href, icon: Icon, label }) => {
           const active = checkIsActive(pathname, href);
@@ -206,12 +219,19 @@ export default function Sidebar() {
               aria-label={label}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-0.5 min-w-[48px] min-h-[44px] justify-center text-xs transition-colors",
+                "relative flex flex-col items-center gap-0.5 min-w-[48px] min-h-[44px] justify-center text-xs transition-colors z-0 px-2 py-1",
                 active
                   ? "text-primary-600 dark:text-primary-400 font-semibold"
                   : "text-slate-500 dark:text-slate-400"
               )}
             >
+              {active && (
+                <motion.div
+                  layoutId="bottom-nav-active-indicator"
+                  className="absolute inset-1 rounded-xl bg-primary-50 dark:bg-primary-900/40 -z-10"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
               <Icon size={19} aria-hidden="true" />
               <span className="text-[10px]">{label}</span>
             </Link>
@@ -242,73 +262,85 @@ export default function Sidebar() {
       </nav>
 
       {/* ── Mobile "More" Sheet ──────────────────────────────────── */}
-      {mobileMoreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setMobileMoreOpen(false)}
-            aria-hidden="true"
-          />
+      <AnimatePresence>
+        {mobileMoreOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/50"
+              onClick={() => setMobileMoreOpen(false)}
+              aria-hidden="true"
+            />
 
-          <div className="relative bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 p-6 z-10 space-y-4 shadow-2xl max-h-[80vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                More Campus Compass
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileMoreOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                aria-label="Close menu"
-              >
-                <X size={18} />
-              </button>
-            </div>
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 p-6 z-10 space-y-4 shadow-2xl max-h-[80vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                  More Campus Compass
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  aria-label="Close menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-            <div className="grid grid-cols-1 gap-2">
-              {moreItems.map(({ href, icon: Icon, label, alert }) => {
-                const active = checkIsActive(pathname, href);
-                const hasDot = label === "Community" && (unreadMessages > 0 || pendingInvitations > 0);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => setMobileMoreOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors min-h-[44px]",
-                      active
-                        ? "bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-semibold"
-                        : alert
-                        ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                    )}
-                  >
-                    <Icon size={18} />
-                    <span className="flex-1">{label}</span>
-                    {hasDot && (
-                      <span className="w-2 h-2 rounded-full bg-danger-500 shrink-0" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
+              <div className="grid grid-cols-1 gap-2">
+                {moreItems.map(({ href, icon: Icon, label, alert }) => {
+                  const active = checkIsActive(pathname, href);
+                  const hasDot = label === "Community" && (unreadMessages > 0 || pendingInvitations > 0);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setMobileMoreOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors min-h-[44px]",
+                        active
+                          ? "bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-semibold"
+                          : alert
+                          ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+                          : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      )}
+                    >
+                      <Icon size={18} />
+                      <span className="flex-1">{label}</span>
+                      {hasDot && (
+                        <span className="w-2 h-2 rounded-full bg-danger-500 shrink-0" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMoreOpen(false);
-                  signOut({ callbackUrl: "/" });
-                }}
-                className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-danger-50 dark:bg-danger-950/20 text-danger-600 dark:text-danger-400 text-sm font-semibold min-h-[44px]"
-              >
-                <LogOut size={16} />
-                <span>Sign Out</span>
-              </button>
-            </div>
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    signOut({ callbackUrl: "/" });
+                  }}
+                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-danger-50 dark:bg-danger-950/20 text-danger-600 dark:text-danger-400 text-sm font-semibold min-h-[44px]"
+                >
+                  <LogOut size={16} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 }
