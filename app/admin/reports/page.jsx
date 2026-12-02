@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import DataTable from "@/components/modules/admin/shared/DataTable";
 import FilterBar from "@/components/modules/admin/shared/FilterBar";
 import Pagination from "@/components/modules/admin/shared/Pagination";
@@ -10,14 +11,20 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Eye, ShieldAlert } from "lucide-react";
 
-export default function AdminReportsPage() {
+function AdminReportsContent() {
+  const searchParams = useSearchParams();
   const [reports, setReports] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
-  const [status, setStatus] = useState("open");
-  const [reason, setReason] = useState("all");
+  const [status, setStatus] = useState(() => searchParams.get("status") || "open");
+  const [reason, setReason] = useState(() => searchParams.get("reason") || "all");
   const [selectedReport, setSelectedReport] = useState(null);
+
+  useEffect(() => {
+    setStatus(searchParams.get("status") || "open");
+    setReason(searchParams.get("reason") || "all");
+  }, [searchParams]);
 
   const loadReports = useCallback(async (page = 1) => {
     setLoading(true);
@@ -278,5 +285,13 @@ export default function AdminReportsPage() {
         report={selectedReport}
       />
     </div>
+  );
+}
+
+export default function AdminReportsPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Loading reports...</div>}>
+      <AdminReportsContent />
+    </Suspense>
   );
 }

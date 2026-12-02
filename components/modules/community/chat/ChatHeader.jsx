@@ -5,7 +5,14 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Globe, MoreVertical, ShieldAlert, Flag } from "lucide-react";
+import {
+  ArrowLeft,
+  Globe,
+  MoreVertical,
+  ShieldAlert,
+  Flag,
+  PanelLeftOpen,
+} from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import { lastSeenLabel } from "@/lib/chatDates";
 
@@ -27,6 +34,9 @@ export default function ChatHeader({
   onOpenBlockDialog,
   onOpenReportDialog,
   onUnblock,
+  showConversations = true,
+  conversationsCount = 0,
+  onToggleConversations,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -69,6 +79,19 @@ export default function ChatHeader({
   return (
     <div className="p-3 sm:p-4 border-b border-slate-200/80 dark:border-slate-800/80 glass-bar flex items-center justify-between gap-3 shrink-0 relative z-10">
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        {onToggleConversations && !showConversations && (
+          <button
+            type="button"
+            onClick={onToggleConversations}
+            aria-label="Show conversations"
+            title="Show conversations"
+            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-900 dark:text-purple-100 bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/70 dark:hover:bg-purple-800/80 border border-purple-300/80 dark:border-purple-700/60 shadow-xs transition-all active:scale-95 shrink-0 min-h-[36px]"
+          >
+            <PanelLeftOpen size={15} aria-hidden="true" />
+            <span>Conversations ({conversationsCount})</span>
+          </button>
+        )}
+
         <Link
           href={backHref}
           className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors shrink-0 lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -146,7 +169,7 @@ export default function ChatHeader({
           <div
             role="menu"
             aria-label="Chat options menu"
-            className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-card py-1 z-30 animate-in fade-in-50 zoom-in-95"
+            className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800/70 shadow-card py-1 z-30 animate-in fade-in-50 zoom-in-95"
           >
             {isBlocked && canUnblock ? (
               <button

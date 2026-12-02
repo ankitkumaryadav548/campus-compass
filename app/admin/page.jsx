@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import StatCard from "@/components/modules/admin/shared/StatCard";
 import StatusBadge from "@/components/modules/admin/shared/StatusBadge";
-import SampleBadge from "@/components/modules/admin/shared/SampleBadge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import {
@@ -17,6 +16,8 @@ import {
   Clock,
   CheckCircle2,
 } from "lucide-react";
+
+const stripSample = (text) => (text ? text.replace(/\[SAMPLE\]\s*/gi, "").trim() : "");
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState(null);
@@ -81,24 +82,32 @@ export default function AdminOverviewPage() {
           value={loading ? "..." : stats.totalStudents ?? 0}
           subtext="Enrolled & active accounts"
           icon={Users}
+          href="/admin/users?role=students&status=active&limit=all"
+          actionLabel="View active students"
         />
         <StatCard
-          title="Senior Buddies"
+          title="Senior Students"
           value={loading ? "..." : stats.seniorBuddies ?? 0}
-          subtext="Verified peer mentors"
+          subtext="Verified senior mentors"
           icon={GraduationCap}
+          href="/admin/users?role=students&senior=true&status=active&limit=all"
+          actionLabel="View senior students"
         />
         <StatCard
           title="Published Guides"
           value={loading ? "..." : stats.publishedGuides ?? 0}
           subtext={`Across ${stats.categoriesCount ?? 7} categories`}
           icon={BookOpen}
+          href="/admin/guides?status=published"
+          actionLabel="View published guides"
         />
         <StatCard
           title="Open Reports"
           value={loading ? "..." : stats.openReports ?? 0}
           subtext={stats.openReports > 0 ? "Requires admin review" : "All clear"}
           icon={AlertTriangle}
+          href="/admin/reports?status=open"
+          actionLabel="Review open reports"
           className={
             stats.openReports > 0
               ? "border-danger-300 dark:border-danger-800 bg-danger-50/20 dark:bg-danger-900/10"
@@ -150,7 +159,7 @@ export default function AdminOverviewPage() {
                     </span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-300 line-clamp-1 mt-1">
-                    {r.details || "No details provided"}
+                    {stripSample(r.details) || "No details provided"}
                   </p>
                 </Link>
               ))}
@@ -195,11 +204,10 @@ export default function AdminOverviewPage() {
                   className="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs transition-colors"
                 >
                   <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between">
-                    <span className="truncate">{g.title}</span>
-                    <SampleBadge isSample={g.isSample} />
+                    <span className="truncate">{stripSample(g.title)}</span>
                   </div>
                   <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
-                    Last verified: {new Date(g.lastVerified).toLocaleDateString()}
+                    {g.lastVerified ? `Last verified: ${new Date(g.lastVerified).toLocaleDateString()}` : "Never verified"}
                   </div>
                 </Link>
               ))}
@@ -215,7 +223,7 @@ export default function AdminOverviewPage() {
                 <BookOpen size={16} />
               </div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Draft Guides ({attention.draftGuides?.length ?? 0})
+                Draft Guides ({attention.draftGuidesCount ?? attention.draftGuides?.length ?? 0})
               </h2>
             </div>
             <Link
@@ -244,7 +252,7 @@ export default function AdminOverviewPage() {
                   className="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs transition-colors"
                 >
                   <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between">
-                    <span className="truncate">{g.title}</span>
+                    <span className="truncate">{stripSample(g.title)}</span>
                     <StatusBadge status="draft" />
                   </div>
                   <div className="text-[11px] text-slate-500 mt-1 capitalize">

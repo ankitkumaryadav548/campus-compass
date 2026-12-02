@@ -11,6 +11,7 @@ import {
   BookOpen,
   Utensils,
   Users,
+  ArrowLeftRight,
   Languages,
   MessageSquare,
   ShieldAlert,
@@ -30,6 +31,7 @@ const PRIMARY_NAV_ITEMS = [
 
 const SECONDARY_NAV_ITEMS = [
   { label: "Community",   href: "/community",  icon: Users },
+  { label: "Currency",    href: "/currency",   icon: ArrowLeftRight },
   { label: "Language",    href: "/language",   icon: Languages },
   { label: "AI Chat",     href: "/chat",       icon: MessageSquare },
 ];

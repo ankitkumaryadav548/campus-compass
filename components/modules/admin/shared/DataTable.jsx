@@ -11,7 +11,9 @@ export default function DataTable({
   emptyMessage = "No items found",
   renderMobileCard,
 }) {
-  if (!data || data.length === 0) {
+  const safeData = Array.isArray(data) ? data : [];
+
+  if (safeData.length === 0) {
     return (
       <div className="py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
         <EmptyState title={emptyMessage} description="Try adjusting your filters or search terms." />
@@ -23,7 +25,7 @@ export default function DataTable({
     <div className="w-full">
       {/* Mobile Card View (hidden on md+) */}
       <div className="md:hidden space-y-3">
-        {data.map((row, idx) => (
+        {safeData.map((row, idx) => (
           <div
             key={keyExtractor(row) || idx}
             className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5"
@@ -66,7 +68,7 @@ export default function DataTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {data.map((row, idx) => (
+            {safeData.map((row, idx) => (
               <tr
                 key={keyExtractor(row) || idx}
                 className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"

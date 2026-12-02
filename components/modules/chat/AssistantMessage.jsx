@@ -1,16 +1,15 @@
 "use client";
 // components/modules/chat/AssistantMessage.jsx
 // Displays an assistant response bubble with sequential block reveal (60ms steps, max 8 blocks)
-// that plays once on arrival and verified SourceChips sliding in once the answer completes.
+// that plays once on arrival.
 
 import { useMemo, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Bot } from "lucide-react";
 import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import { MOTION_CONFIG } from "@/lib/motion/config";
 import { getRevealDelays } from "@/lib/chatbot/reveal";
 import { parseFormattedBlocks, renderFormattedBlock } from "./formatMessage";
-import SourceChips from "./SourceChips";
 
 export default function AssistantMessage({ message }) {
   const prefersReducedMotion = useReducedMotion();
@@ -21,8 +20,6 @@ export default function AssistantMessage({ message }) {
     () => getRevealDelays(blocks.length, { reducedMotion: Boolean(prefersReducedMotion) }),
     [blocks.length, prefersReducedMotion]
   );
-
-  const showSources = !message.isTyping && Array.isArray(message.sources) && message.sources.length > 0;
 
   return (
     <motion.div
@@ -40,7 +37,7 @@ export default function AssistantMessage({ message }) {
         <Bot className="w-4 h-4" aria-hidden="true" />
       </div>
 
-      <div className="flex-1 min-w-0 max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 shadow-xs">
+      <div className="flex-1 min-w-0 max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-tl-sm bg-gradient-to-br from-sky-100/90 via-cyan-50/85 to-indigo-100/75 dark:from-slate-900 dark:via-sky-950/50 dark:to-indigo-950/45 border border-sky-200/90 dark:border-sky-800/60 hover:border-sky-300 dark:hover:border-sky-700 transition-colors px-4 py-3.5 shadow-xs">
         <div className="text-sm space-y-1">
           {blocks.map((block, index) => {
             const blockKey = `block-${index}`;
@@ -75,21 +72,6 @@ export default function AssistantMessage({ message }) {
             />
           )}
         </div>
-
-        <AnimatePresence>
-          {showSources && (
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: prefersReducedMotion ? 0.01 : 0.18,
-                ease: "easeOut",
-              }}
-            >
-              <SourceChips sources={message.sources} />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </motion.div>
   );

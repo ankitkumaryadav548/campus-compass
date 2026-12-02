@@ -18,7 +18,7 @@ export default function StarterChips({ questions = [], onSelectQuestion }) {
             key={idx}
             type="button"
             onClick={() => onSelectQuestion(question)}
-            className="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 depth-1 edge-light hover-lift hover:border-sky-400 dark:hover:border-sky-600 text-slate-700 dark:text-slate-300 text-sm transition-colors flex flex-col justify-between"
+            className="text-left p-3 rounded-xl border border-sky-200/90 dark:border-sky-800/60 bg-gradient-to-br from-sky-100/90 via-indigo-50/90 to-teal-50/90 dark:from-slate-900 dark:via-indigo-950/50 dark:to-sky-950/40 hover:from-sky-200/90 hover:to-indigo-100 dark:hover:from-sky-950/80 dark:hover:to-indigo-900/70 depth-1 edge-light hover-lift hover:border-sky-400 dark:hover:border-sky-500 text-slate-800 dark:text-slate-200 text-sm transition-colors flex flex-col justify-between"
           >
             <span className="font-medium text-slate-900 dark:text-slate-100">
               {question}

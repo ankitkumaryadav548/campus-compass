@@ -59,7 +59,7 @@ export default function MessageList({
           >
             <Bot className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center gap-1.5 shadow-xs">
+          <div className="rounded-2xl rounded-tl-sm bg-gradient-to-r from-sky-100/90 to-indigo-100/80 dark:from-slate-900 dark:to-sky-950/60 border border-sky-200/90 dark:border-sky-800/60 px-4 py-3 flex items-center gap-1.5 shadow-xs">
             <span
               className={`w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400 ${
                 prefersReducedMotion ? "opacity-80" : "animate-bounce"

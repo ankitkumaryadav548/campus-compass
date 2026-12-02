@@ -16,14 +16,11 @@ import {
   EyeOff,
   Check,
   X,
-  Globe2,
-  BookOpen,
-  HeartHandshake,
 } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
+import AuthStage from "@/components/modules/auth/AuthStage";
 import AuthShowcasePanel from "@/components/modules/auth/AuthShowcasePanel";
 
 export default function RegisterPage() {
@@ -153,49 +150,28 @@ export default function RegisterPage() {
     }
   };
 
-  const registerBenefits = [
-    {
-      icon: <Globe2 size={18} className="text-teal-300" aria-hidden="true" />,
-      title: "Country-aware guidance",
-      description: "SIM, banking, and arrival content tailored to your region.",
-    },
-    {
-      icon: <BookOpen size={18} className="text-amber-300" aria-hidden="true" />,
-      title: "Arrival checklists",
-      description: "Keep track of FRRO registration, SIM KYC, and university tasks.",
-    },
-    {
-      icon: <HeartHandshake size={18} className="text-indigo-200" aria-hidden="true" />,
-      title: "Peer and senior community",
-      description: "Connect with students who share your language and home culture.",
-    },
-  ];
-
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950">
-      <AuthShowcasePanel
-        variant="student"
-        subtitle="Personalized, country-aware support for international students."
-        heading="Start your campus journey with clarity."
-        description="Create your account, then complete a 4-step onboarding setup to tailor guides, checklists, and buddy suggestions."
-        benefits={registerBenefits}
-        footerText="Free for international students · Privacy first"
-      />
+    <AuthStage>
+      <AuthShowcasePanel />
 
       {/* ── Right Form Column ─────────────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
           {/* Mobile brand header */}
           <div className="lg:hidden text-center mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-primary-600 dark:text-primary-400">
+            <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-indigo-600 dark:text-indigo-400">
               <Compass size={26} aria-hidden="true" />
               <span>Campus Compass</span>
             </Link>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">International student support platform</p>
           </div>
 
-          <Card className="bg-white dark:bg-slate-900 depth-2 edge-light border border-slate-200 dark:border-slate-800">
-            <div className="mb-6">
+          <div className="relative rounded-3xl p-6 sm:p-7 glass-panel depth-3 edge-light border border-indigo-200/70 dark:border-indigo-800/60 shadow-2xl animate-float focus-within:[animation-play-state:paused] hover:[animation-play-state:paused]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-5 top-0 h-1 rounded-b-full bg-gradient-primary"
+            />
+            <div className="mb-6 mt-1">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Create an account</h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                 Enter your details to get your personalized campus plan.
@@ -352,20 +328,20 @@ export default function RegisterPage() {
               </Button>
             </form>
 
-            <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+            <div className="mt-6 pt-6 border-t border-indigo-200/70 dark:border-indigo-800/60 text-center">
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  className="font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-block min-h-[44px] leading-[44px]"
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-block min-h-[44px] leading-[44px]"
                 >
                   Log in
                 </Link>
               </p>
             </div>
-          </Card>
+          </div>
         </div>
       </div>
-    </div>
+    </AuthStage>
   );
 }

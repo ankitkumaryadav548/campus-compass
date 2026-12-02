@@ -16,8 +16,9 @@ export async function GET(request) {
     const status = searchParams.get("status");
     const country = searchParams.get("country");
     const page = searchParams.get("page") || 1;
+    const limit = searchParams.get("limit");
 
-    const result = await listUsers({ search, role, senior, status, country, page });
+    const result = await listUsers({ search, role, senior, status, country, page, limit });
     return NextResponse.json(result);
   } catch (error) {
     console.error("Failed to list users:", error);

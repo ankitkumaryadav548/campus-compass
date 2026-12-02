@@ -23,6 +23,7 @@
     "test:chatdates": "node scripts/test-chat-dates.js",
     "test:personalization": "node --env-file=.env.local scripts/test-personalization.js",
     "test:chatbot": "node scripts/test-chatbot-logic.js",
+    "test:currency": "node scripts/test-currency-logic.js",
     "check:gemini": "node --env-file=.env.local scripts/check-gemini.js"
   },
   "dependencies": {

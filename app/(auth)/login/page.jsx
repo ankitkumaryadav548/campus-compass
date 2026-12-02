@@ -15,8 +15,6 @@ import {
   EyeOff,
   Sparkles,
   ShieldCheck,
-  Users,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   GraduationCap,
@@ -24,8 +22,8 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
+import AuthStage from "@/components/modules/auth/AuthStage";
 import AuthShowcasePanel from "@/components/modules/auth/AuthShowcasePanel";
 
 // Demo accounts for local development testing
@@ -200,94 +198,42 @@ function LoginForm() {
     activeTab === "admin" ? acc.role === "admin" : acc.role !== "admin"
   );
 
-  const showcaseBenefits =
-    activeTab === "admin"
-      ? [
-          {
-            icon: <ShieldCheck size={18} className="text-teal-300" aria-hidden="true" />,
-            title: "Verified guide publishing",
-            description: "Draft, verify, and target guides by nationality and visa type.",
-          },
-          {
-            icon: <ShieldAlert size={18} className="text-amber-300" aria-hidden="true" />,
-            title: "Safety moderation",
-            description: "Review student safety reports and protect community standards.",
-          },
-          {
-            icon: <Users size={18} className="text-indigo-200" aria-hidden="true" />,
-            title: "Audit logging",
-            description: "Keep an immutable operational log for every admin action.",
-          },
-        ]
-      : [
-          {
-            icon: <CheckCircle2 size={18} className="text-teal-300" aria-hidden="true" />,
-            title: "Country-specific guidance",
-            description: "Step-by-step documentation tailored to your home country.",
-          },
-          {
-            icon: <Users size={18} className="text-amber-300" aria-hidden="true" />,
-            title: "Senior buddy matches",
-            description: "Connect with experienced peers who understand your transition.",
-          },
-          {
-            icon: <ShieldCheck size={18} className="text-indigo-200" aria-hidden="true" />,
-            title: "Verified campus resources",
-            description: "Reliable food spots, banking steps, and official campus guides.",
-          },
-        ];
-
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950">
-      <AuthShowcasePanel
-        variant={activeTab}
-        subtitle={
-          activeTab === "admin"
-            ? "University administrator operations and moderation console."
-            : "Personalized, country-aware support for international students."
-        }
-        heading={
-          activeTab === "admin"
-            ? "Manage campus operations with clear oversight."
-            : "Welcome back to your campus plan."
-        }
-        description={
-          activeTab === "admin"
-            ? "Publish guides, curate arrival checklists, verify food labels, and review community safety reports."
-            : "Sign in to view your arrival checklist, SIM and banking guides, nearby dining, and buddy messages."
-        }
-        benefits={showcaseBenefits}
-        footerText={`© ${new Date().getFullYear()} Campus Compass`}
-      />
+    <AuthStage>
+      <AuthShowcasePanel />
 
       {/* ── Right Form Column ─────────────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md space-y-6">
           {/* Mobile brand header */}
           <div className="lg:hidden text-center">
-            <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-primary-600 dark:text-primary-400">
+            <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-indigo-600 dark:text-indigo-400">
               <Compass size={26} aria-hidden="true" />
               <span>Campus Compass</span>
             </Link>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">International student support platform</p>
           </div>
 
-          <Card
+          <div
             onAnimationEnd={() => setIsShaking(false)}
-            className={`bg-white dark:bg-slate-900 depth-2 edge-light border ${
+            className={`relative rounded-3xl p-6 sm:p-7 glass-panel depth-3 edge-light border shadow-2xl animate-float focus-within:[animation-play-state:paused] hover:[animation-play-state:paused] ${
               activeTab === "admin"
-                ? "border-indigo-200 dark:border-indigo-900/60"
-                : "border-slate-200 dark:border-slate-800"
+                ? "border-indigo-300/70 dark:border-indigo-700/60"
+                : "border-indigo-200/70 dark:border-indigo-800/60"
             } ${isShaking ? "animate-shake" : ""}`}
           >
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-5 top-0 h-1 rounded-b-full bg-gradient-primary"
+            />
             {/* ── Segmented Role Switcher Tabs (Inside Card, Upper of Email & Password) ── */}
-            <div className="bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl flex items-center border border-slate-200 dark:border-slate-700 shadow-inner mb-6">
+            <div className="bg-indigo-100/75 dark:bg-indigo-950/70 p-1 rounded-2xl flex items-center border border-indigo-200/75 dark:border-indigo-800/60 shadow-inner mb-6 mt-1">
               <button
                 type="button"
                 onClick={() => handleTabSwitch("student")}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   activeTab === "student"
-                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                    ? "bg-white/95 dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -300,7 +246,7 @@ function LoginForm() {
                 onClick={() => handleTabSwitch("admin")}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   activeTab === "admin"
-                    ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    ? "bg-white/95 dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -364,7 +310,7 @@ function LoginForm() {
 
               <Button
                 type="submit"
-                variant={activeTab === "admin" ? "primary" : "primary"}
+                variant="primary"
                 size="lg"
                 loading={loading}
                 className="w-full mt-2"
@@ -373,7 +319,7 @@ function LoginForm() {
               </Button>
             </form>
 
-            <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+            <div className="mt-6 pt-6 border-t border-indigo-200/70 dark:border-indigo-800/60 text-center">
               {activeTab === "admin" ? (
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   Administrator accounts are provisioned exclusively by campus IT and the international office.
@@ -383,14 +329,14 @@ function LoginForm() {
                   Don&apos;t have an account yet?{" "}
                   <Link
                     href="/register"
-                    className="font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-block min-h-[44px] leading-[44px]"
+                    className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-block min-h-[44px] leading-[44px]"
                   >
                     Create an account
                   </Link>
                 </p>
               )}
             </div>
-          </Card>
+          </div>
 
           {/* ── Dev-only Demo Accounts Box ───────────────────────────── */}
           {process.env.NODE_ENV !== "production" && (
@@ -431,7 +377,7 @@ function LoginForm() {
           )}
         </div>
       </div>
-    </div>
+    </AuthStage>
   );
 }
 

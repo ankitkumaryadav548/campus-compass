@@ -9,7 +9,7 @@ export default function DateDivider({ label, className }) {
 
   return (
     <div className={cn("flex justify-center my-3 select-none", className)}>
-      <span className="px-3 py-1 rounded-full text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-slate-800 border border-slate-300/50 dark:border-slate-700/60 shadow-xs">
+      <span className="px-3 py-1 rounded-full text-[11px] font-semibold text-teal-900 dark:text-teal-200 bg-gradient-to-r from-teal-100/90 to-sky-100/90 dark:from-teal-950/80 dark:to-indigo-950/80 border border-teal-200/80 dark:border-teal-800/70 shadow-xs">
         {label}
       </span>
     </div>

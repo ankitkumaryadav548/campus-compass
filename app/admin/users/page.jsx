@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import DataTable from "@/components/modules/admin/shared/DataTable";
 import FilterBar from "@/components/modules/admin/shared/FilterBar";
 import Pagination from "@/components/modules/admin/shared/Pagination";
@@ -10,22 +11,33 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { GraduationCap, UserX, UserCheck, Shield } from "lucide-react";
 
-export default function AdminUsersPage() {
+function AdminUsersContent() {
+  const searchParams = useSearchParams();
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [role, setRole] = useState("all");
-  const [senior, setSenior] = useState("all");
-  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [role, setRole] = useState(() => searchParams.get("role") || "all");
+  const [senior, setSenior] = useState(() => searchParams.get("senior") || "all");
+  const [status, setStatus] = useState(() => searchParams.get("status") || "all");
+  const [showAll, setShowAll] = useState(() => searchParams.get("limit") === "all");
   const [actionTarget, setActionTarget] = useState(null); // { user, action }
   const [actionLoading, setActionLoading] = useState(false);
+
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+    setRole(searchParams.get("role") || "all");
+    setSenior(searchParams.get("senior") || "all");
+    setStatus(searchParams.get("status") || "all");
+    setShowAll(searchParams.get("limit") === "all");
+  }, [searchParams]);
 
   const loadUsers = useCallback(async (page = 1) => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      params.set("page", page);
+      params.set("page", showAll ? 1 : page);
+      if (showAll) params.set("limit", "all");
       if (search) params.set("search", search);
       if (role && role !== "all") params.set("role", role);
       if (senior && senior !== "all") params.set("senior", senior);
@@ -42,7 +54,7 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, role, senior, status]);
+  }, [search, role, senior, status, showAll]);
 
   useEffect(() => {
     loadUsers(1);
@@ -85,7 +97,7 @@ export default function AdminUsersPage() {
             )}
             {row.isSenior && (
               <Badge variant="info" className="text-[10px] gap-1 font-bold">
-                <GraduationCap size={10} /> Senior Buddy
+                <GraduationCap size={10} /> Senior Student
               </Badge>
             )}
           </div>
@@ -105,7 +117,7 @@ export default function AdminUsersPage() {
       header: "Role",
       cell: (row) => (
         <span className="capitalize text-xs font-medium text-slate-600 dark:text-slate-300">
-          {row.role}
+          {row.role === "buddy" ? "student" : row.role}
         </span>
       ),
     },
@@ -172,8 +184,23 @@ export default function AdminUsersPage() {
             User Directory & Access
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Manage student registrations, peer buddy recognition, and account deactivations.
+            Manage student registrations, senior student recognition, and account deactivations.
           </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Badge variant="neutral" className="text-xs px-2.5 py-1">
+            {loading ? "Loading..." : `${pagination.total} ${pagination.total === 1 ? "account" : "accounts"}`}
+          </Badge>
+          {pagination.total > 20 && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowAll((prev) => !prev)}
+            >
+              {showAll ? "Paginate (20)" : `Show all (${pagination.total})`}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -188,8 +215,7 @@ export default function AdminUsersPage() {
             onChange: setRole,
             options: [
               { label: "All Roles", value: "all" },
-              { label: "Students", value: "student" },
-              { label: "Buddies", value: "buddy" },
+              { label: "Students", value: "students" },
               { label: "Admins", value: "admin" },
             ],
           },
@@ -199,7 +225,7 @@ export default function AdminUsersPage() {
             onChange: setSenior,
             options: [
               { label: "Senior Status: Any", value: "all" },
-              { label: "Senior Buddies Only", value: "true" },
+              { label: "Senior Students Only", value: "true" },
               { label: "Standard Students", value: "false" },
             ],
           },
@@ -219,6 +245,7 @@ export default function AdminUsersPage() {
           setRole("all");
           setSenior("all");
           setStatus("all");
+          setShowAll(false);
         }}
       />
 
@@ -255,7 +282,7 @@ export default function AdminUsersPage() {
             ? `Are you sure you want to deactivate ${actionTarget?.user?.name}'s account? The user will be logged out and cannot send messages or access university services.`
             : actionTarget?.action === "reactivate"
             ? `Reactivate account for ${actionTarget?.user?.name}? The student will be allowed to log in again.`
-            : `Update senior peer mentor status for ${actionTarget?.user?.name}?`
+            : `Update senior student status for ${actionTarget?.user?.name}?`
         }
         confirmLabel={
           actionTarget?.action === "deactivate"
@@ -265,5 +292,13 @@ export default function AdminUsersPage() {
         confirmVariant={actionTarget?.action === "deactivate" ? "danger" : "primary"}
       />
     </div>
+  );
+}
+
+export default function AdminUsersPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Loading directory...</div>}>
+      <AdminUsersContent />
+    </Suspense>
   );
 }

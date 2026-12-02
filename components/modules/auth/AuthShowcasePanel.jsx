@@ -1,90 +1,64 @@
 // components/modules/auth/AuthShowcasePanel.jsx
 "use client";
 
-import Link from "next/link";
-import { Compass } from "lucide-react";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 
-const LAYER_TRANSFORMS = [
-  "translateZ(-18px) translateY(8px)",
-  "translateZ(0px)",
-  "translateZ(20px) translateY(-4px)",
-];
+const CAMPUS_FRIENDS_PHOTO = {
+  src: "/images/auth/students-friends.jpg",
+  alt: "Four international university friends talking and laughing together on sunlit campus steps",
+};
 
 /**
- * Static CSS 3D layered card stack for desktop login and register split views.
+ * Single campus friends photograph feathered and color-graded to blend into the 3D landing stage.
  */
-export default function AuthShowcasePanel({
-  subtitle,
-  heading,
-  description,
-  benefits,
-  footerText,
-  variant = "student",
-}) {
-  const isAdmin = variant === "admin";
+export default function AuthShowcasePanel() {
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div
-      className={`hidden lg:flex lg:w-1/2 p-12 text-white flex-col justify-between relative overflow-hidden transition-colors duration-300 ${
-        isAdmin
-          ? "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-r border-slate-800"
-          : "bg-gradient-primary"
-      }`}
-    >
+    <div className="hidden lg:flex lg:w-1/2 relative min-h-[calc(100vh-4rem)] p-6 xl:p-10 items-center justify-center">
+      {/* Ambient aura harmonizing the photo with the indigo-violet-emerald 3D stage */}
       <div
         aria-hidden="true"
-        className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -bottom-24 -right-24 w-96 h-96 bg-violet-400/20 rounded-full blur-3xl pointer-events-none"
+        className="pointer-events-none absolute inset-12 rounded-full bg-gradient-to-br from-indigo-400/25 via-violet-400/20 to-emerald-400/25 blur-3xl"
       />
 
-      <div className="relative z-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2.5 text-2xl font-extrabold text-white mb-2"
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: prefersReducedMotion ? 0.01 : 0.4, ease: "easeOut" }}
+        className="relative w-full max-w-[540px] aspect-[3/4] max-h-[82vh] animate-float hover:[animation-play-state:paused]"
+      >
+        {/* Radial edge feather so the 4-friend photo melts smoothly into the 3D background */}
+        <div
+          className="relative w-full h-full overflow-hidden rounded-[2.5rem]"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(closest-side, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%)",
+            maskImage:
+              "radial-gradient(closest-side, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%)",
+          }}
         >
-          <Compass size={32} className="text-white" aria-hidden="true" />
-          <span>Campus Compass</span>
-        </Link>
-        <p className="text-indigo-100 text-sm max-w-sm mt-1">{subtitle}</p>
-      </div>
+          <Image
+            src={CAMPUS_FRIENDS_PHOTO.src}
+            alt={CAMPUS_FRIENDS_PHOTO.alt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="object-cover object-center transition-transform duration-700 hover:scale-[1.03] motion-reduce:hover:scale-100 saturate-[0.9] contrast-[1.02]"
+          />
 
-      <div className="relative z-10 my-auto py-8 max-w-md w-full">
-        <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight mb-3 text-white leading-tight">
-          {heading}
-        </h1>
-        <p className="text-indigo-100 text-sm mb-8 leading-relaxed">{description}</p>
-
-        {/* Static CSS 3D layered card stack (no canvas or WebGL) */}
-        <div className="perspective-1000">
+          {/* Subtle cool indigo-violet-emerald color wash tying photo tones to bg-gradient-hero */}
           <div
-            className="preserve-3d space-y-3.5 motion-reduce:transform-none"
-            style={{ transform: "rotateY(7deg) rotateX(3deg)" }}
-          >
-            {benefits.slice(0, 3).map((item, idx) => (
-              <div
-                key={item.title}
-                style={{ transform: LAYER_TRANSFORMS[idx] || "translateZ(0px)" }}
-                className="rounded-2xl bg-slate-950/35 border border-white/20 edge-light p-4 flex items-start gap-3.5 depth-2 motion-reduce:transform-none"
-              >
-                <div className="p-2 rounded-xl bg-white/15 shrink-0 text-white">
-                  {item.icon}
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-white">{item.title}</h2>
-                  <p className="text-xs text-indigo-100 mt-0.5 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/20 via-violet-500/12 to-emerald-500/18 mix-blend-color"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-indigo-950/30 via-transparent to-violet-400/10"
+          />
         </div>
-      </div>
-
-      <div className="relative z-10 text-xs text-indigo-100">{footerText}</div>
+      </motion.div>
     </div>
   );
 }
