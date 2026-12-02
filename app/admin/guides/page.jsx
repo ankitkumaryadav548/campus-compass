@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import DataTable from "@/components/modules/admin/shared/DataTable";
 import FilterBar from "@/components/modules/admin/shared/FilterBar";
@@ -12,13 +13,20 @@ import Badge from "@/components/ui/Badge";
 import { Plus, HelpCircle, Edit3, Archive, CheckCircle, Clock } from "lucide-react";
 import { isGuideStale } from "@/lib/admin/rules";
 
-export default function AdminGuidesPage() {
+function AdminGuidesContent() {
+  const searchParams = useSearchParams();
   const [guides, setGuides] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [category, setCategory] = useState(() => searchParams.get("category") || "all");
+  const [status, setStatus] = useState(() => searchParams.get("status") || "all");
   const [whoSeesOpen, setWhoSeesOpen] = useState(false);
+
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+    setCategory(searchParams.get("category") || "all");
+    setStatus(searchParams.get("status") || "all");
+  }, [searchParams]);
 
   const loadGuides = useCallback(async () => {
     setLoading(true);
@@ -31,7 +39,8 @@ export default function AdminGuidesPage() {
       const res = await fetch(`/api/admin/guides?${params.toString()}`);
       if (res.ok) {
         const json = await res.json();
-        setGuides(json.guides || []);
+        const items = Array.isArray(json.guides) ? json.guides : json.guides?.guides || [];
+        setGuides(items);
       }
     } catch (err) {
       console.error(err);
@@ -102,24 +111,27 @@ export default function AdminGuidesPage() {
     },
     {
       header: "Applicable Regions",
-      cell: (row) => (
-        <div className="flex flex-wrap gap-1 max-w-[150px]">
-          {(!row.applicableRegions || row.applicableRegions.length === 0) ? (
-            <span className="text-xs text-slate-400">ALL</span>
-          ) : (
-            row.applicableRegions.slice(0, 3).map((r) => (
-              <Badge key={r} variant="neutral" className="text-[10px]">
-                {r}
-              </Badge>
-            ))
-          )}
-          {row.applicableRegions?.length > 3 && (
-            <span className="text-[10px] text-slate-400 self-center">
-              +{row.applicableRegions.length - 3}
-            </span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        const regions = row.region || row.applicableRegions || [];
+        return (
+          <div className="flex flex-wrap gap-1 max-w-[150px]">
+            {regions.length === 0 ? (
+              <span className="text-xs text-slate-400">ALL</span>
+            ) : (
+              regions.slice(0, 3).map((r) => (
+                <Badge key={r} variant="neutral" className="text-[10px]">
+                  {r}
+                </Badge>
+              ))
+            )}
+            {regions.length > 3 && (
+              <span className="text-[10px] text-slate-400 self-center">
+                +{regions.length - 3}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: "Status",
@@ -182,6 +194,9 @@ export default function AdminGuidesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="neutral" className="text-xs px-2.5 py-1">
+            {loading ? "Loading..." : `${guides.length} ${guides.length === 1 ? "guide" : "guides"}`}
+          </Badge>
           <Button
             variant="outline"
             size="sm"
@@ -251,5 +266,13 @@ export default function AdminGuidesPage() {
         onClose={() => setWhoSeesOpen(false)}
       />
     </div>
+  );
+}
+
+export default function AdminGuidesPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Loading guides...</div>}>
+      <AdminGuidesContent />
+    </Suspense>
   );
 }

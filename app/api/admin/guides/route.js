@@ -14,9 +14,10 @@ export async function GET(request) {
     const category = searchParams.get("category");
     const status = searchParams.get("status");
     const search = searchParams.get("search");
+    const page = searchParams.get("page") || 1;
 
-    const guides = await listGuides({ category, status, search });
-    return NextResponse.json({ guides });
+    const result = await listGuides({ category, status, search, page });
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Failed to list guides:", error);
     return NextResponse.json({ error: "Failed to list guides" }, { status: 500 });

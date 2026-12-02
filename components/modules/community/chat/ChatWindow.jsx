@@ -38,6 +38,9 @@ export default function ChatWindow({
   backHref = "/community?tab=chats",
   matchStatus = "active",
   blockedBy = null,
+  showConversations = true,
+  conversationsCount = 0,
+  onToggleConversations,
 }) {
   const toast = useToast();
   const prefersReducedMotion = useReducedMotion();
@@ -498,7 +501,7 @@ export default function ChatWindow({
   return (
     <div
       style={mobileViewportHeight ? { height: `${mobileViewportHeight}px` } : undefined}
-      className="flex flex-col h-[calc(100dvh-10rem)] lg:h-[82vh] lg:min-h-[520px] lg:max-h-[820px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden relative"
+      className="flex flex-col h-[calc(100dvh-10rem)] lg:h-[82vh] lg:min-h-[520px] lg:max-h-[820px] rounded-2xl bg-gradient-to-br from-teal-50/90 via-sky-50/75 to-indigo-50/85 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/50 border border-teal-200/80 dark:border-teal-900/60 shadow-card overflow-hidden relative"
     >
       {/* Accessible live region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -515,13 +518,16 @@ export default function ChatWindow({
         onOpenBlockDialog={() => setBlockModalOpen(true)}
         onOpenReportDialog={() => setReportModalOpen(true)}
         onUnblock={handleUnblock}
+        showConversations={showConversations}
+        conversationsCount={conversationsCount}
+        onToggleConversations={onToggleConversations}
       />
 
       {/* Solid Scrollable Conversation History Area */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-4 bg-slate-50 dark:bg-slate-950"
+        className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-4 bg-gradient-to-b from-teal-50/80 via-sky-50/60 to-indigo-50/75 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/35"
       >
         {/* Load older messages button if available */}
         {hasMore && (
@@ -555,57 +561,57 @@ export default function ChatWindow({
 
               {/* Message Group */}
               {group.messages.map((msg, index) => {
-                  const isMine = msg.senderId === currentUserId;
-                  const prev = group.messages[index - 1];
-                  const next = group.messages[index + 1];
+                const isMine = msg.senderId === currentUserId;
+                const prev = group.messages[index - 1];
+                const next = group.messages[index + 1];
 
-                  const isSameSenderAsPrev = prev && prev.senderId === msg.senderId;
-                  const timeDiffPrev = prev
-                    ? Math.abs(new Date(msg.createdAt) - new Date(prev.createdAt))
-                    : Infinity;
-                  const isFirstInGroup = !isSameSenderAsPrev || timeDiffPrev > 5 * 60 * 1000;
+                const isSameSenderAsPrev = prev && prev.senderId === msg.senderId;
+                const timeDiffPrev = prev
+                  ? Math.abs(new Date(msg.createdAt) - new Date(prev.createdAt))
+                  : Infinity;
+                const isFirstInGroup = !isSameSenderAsPrev || timeDiffPrev > 5 * 60 * 1000;
 
-                  const isSameSenderAsNext = next && next.senderId === msg.senderId;
-                  const timeDiffNext = next
-                    ? Math.abs(new Date(next.createdAt) - new Date(msg.createdAt))
-                    : Infinity;
-                  const isLastInGroup = !isSameSenderAsNext || timeDiffNext > 5 * 60 * 1000;
+                const isSameSenderAsNext = next && next.senderId === msg.senderId;
+                const timeDiffNext = next
+                  ? Math.abs(new Date(next.createdAt) - new Date(msg.createdAt))
+                  : Infinity;
+                const isLastInGroup = !isSameSenderAsNext || timeDiffNext > 5 * 60 * 1000;
 
-                  const messageId = (msg._id || msg.id)?.toString();
-                  const isFirstUnread = Boolean(
-                    firstUnreadId && (messageId === firstUnreadId || msg.id === firstUnreadId)
-                  );
-                  const messageKey = msg.clientId || messageId;
-                  const isNewlyArrived = Boolean(
-                    (messageId && seenState.freshIds.has(messageId)) ||
-                      (msg.clientId && seenState.freshIds.has(msg.clientId))
-                  );
+                const messageId = (msg._id || msg.id)?.toString();
+                const isFirstUnread = Boolean(
+                  firstUnreadId && (messageId === firstUnreadId || msg.id === firstUnreadId)
+                );
+                const messageKey = msg.clientId || messageId;
+                const isNewlyArrived = Boolean(
+                  (messageId && seenState.freshIds.has(messageId)) ||
+                  (msg.clientId && seenState.freshIds.has(msg.clientId))
+                );
 
-                  return (
-                    <div key={messageKey}>
-                      {/* Unread Messages Pill Divider */}
-                      {isFirstUnread && (
-                        <div
-                          ref={unreadDividerRef}
-                          className="flex justify-center my-3 select-none"
-                        >
-                          <span className="px-3 py-1 rounded-full text-[11px] font-bold text-white bg-emerald-600 dark:bg-emerald-500 shadow-sm">
-                            Unread messages below
-                          </span>
-                        </div>
-                      )}
+                return (
+                  <div key={messageKey}>
+                    {/* Unread Messages Pill Divider */}
+                    {isFirstUnread && (
+                      <div
+                        ref={unreadDividerRef}
+                        className="flex justify-center my-3 select-none"
+                      >
+                        <span className="px-3 py-1 rounded-full text-[11px] font-bold text-white bg-emerald-600 dark:bg-emerald-500 shadow-sm">
+                          Unread messages below
+                        </span>
+                      </div>
+                    )}
 
-                      <MessageBubble
-                        message={msg}
-                        isMine={isMine}
-                        isFirstInGroup={isFirstInGroup}
-                        isLastInGroup={isLastInGroup}
-                        isNewlyArrived={isNewlyArrived}
-                        onRetry={handleRetry}
-                      />
-                    </div>
-                  );
-                })}
+                    <MessageBubble
+                      message={msg}
+                      isMine={isMine}
+                      isFirstInGroup={isFirstInGroup}
+                      isLastInGroup={isLastInGroup}
+                      isNewlyArrived={isNewlyArrived}
+                      onRetry={handleRetry}
+                    />
+                  </div>
+                );
+              })}
             </div>
           ))
         )}
@@ -621,7 +627,7 @@ export default function ChatWindow({
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
             transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
             onClick={() => scrollToBottom(true)}
-            className="absolute bottom-20 right-5 p-2 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center justify-center min-h-[44px] min-w-[44px] z-10"
+            className="absolute bottom-20 right-5 p-2 rounded-full bg-gradient-to-br from-teal-600 to-indigo-600 text-white border border-teal-400/40 shadow-md hover:from-teal-500 hover:to-indigo-500 hover:scale-105 active:scale-95 transition-all flex items-center justify-center min-h-[44px] min-w-[44px] z-10"
             aria-label="Scroll to latest messages"
           >
             <ChevronDown size={18} />

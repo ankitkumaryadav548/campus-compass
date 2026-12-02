@@ -78,7 +78,7 @@ export default function ChatInput({
                 : "Ask about SIM cards, bank accounts, checklist tasks, or campus terms…"
             }
             aria-label="Message the Campus Compass Assistant"
-            className="w-full resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white caret-slate-900 dark:caret-white placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
+            className="w-full resize-none rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/90 dark:bg-slate-800/90 focus:bg-indigo-50/90 dark:focus:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white caret-slate-900 dark:caret-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors disabled:opacity-50"
           />
         </div>
 
@@ -97,10 +97,10 @@ export default function ChatInput({
             type="submit"
             disabled={isSendDisabled}
             aria-label="Send message"
-            className="flex-shrink-0 h-10 w-10 sm:w-auto sm:px-4 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-95 text-white font-medium text-sm flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="flex-shrink-0 h-10 px-3.5 sm:px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-95 text-white font-medium text-sm flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
           >
-            <Send className="w-4 h-4" />
-            <span className="hidden sm:inline">Send</span>
+            <Send className="w-4 h-4" aria-hidden="true" />
+            <span>Send</span>
           </button>
         )}
       </form>

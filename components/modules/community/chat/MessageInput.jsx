@@ -3,7 +3,7 @@
 // Auto-growing textarea with keyboard shortcuts, character countdown, and accessible send button.
 
 import { useRef, useEffect } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 export default function MessageInput({
@@ -53,21 +53,18 @@ export default function MessageInput({
           placeholder={`Message ${partnerName.split(" ")[0]}...`}
           maxLength={500}
           disabled={disabled}
-          className="flex-1 text-xs p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none placeholder:text-slate-400 min-h-[44px] max-h-[120px] transition-[height] duration-75"
+          className="flex-1 text-xs p-3 rounded-2xl border border-sky-200/80 dark:border-sky-800/60 bg-sky-50/85 dark:bg-slate-800/90 focus:bg-blue-50/95 dark:focus:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none placeholder:text-slate-500 dark:placeholder:text-slate-400 min-h-[44px] max-h-[120px] transition-all duration-100"
         />
 
         <Button
           type="submit"
           disabled={!trimmedLength || sending || disabled}
           loading={sending}
-          className="h-11 w-11 p-0 shrink-0 rounded-2xl flex items-center justify-center bg-primary-600 hover:bg-primary-700 active:scale-95 transition-transform duration-100 text-white shadow-sm"
+          className="h-11 px-4 shrink-0 rounded-2xl flex items-center justify-center gap-1.5 bg-gradient-to-r from-teal-600 via-sky-600 to-blue-600 hover:from-teal-500 hover:via-sky-500 hover:to-blue-500 active:scale-95 transition-all duration-150 text-white shadow-sm"
           aria-label="Send message"
         >
-          {sending ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : (
-            <Send size={16} />
-          )}
+          {!sending && <Send size={15} aria-hidden="true" />}
+          <span>{sending ? "Sending" : "Send"}</span>
         </Button>
       </div>
 

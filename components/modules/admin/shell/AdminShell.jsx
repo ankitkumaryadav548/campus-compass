@@ -1,15 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { Menu, X, Shield, LogOut } from "lucide-react";
 import AdminNav from "./AdminNav";
 import PageEnter from "@/components/motion/PageEnter";
+import {
+  Spatial3DBackground,
+  useDepthParallax,
+} from "@/components/modules/landing/InteractiveParallaxBackdrop";
 
 export default function AdminShell({ user, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openReportsCount, setOpenReportsCount] = useState(0);
+  const parallax = useDepthParallax({
+    maxShift: 22,
+    maxTilt: 3.5,
+    spotlightColor: "rgba(99, 102, 241, 0.14)",
+    spotlightRadius: 460,
+  });
 
   useEffect(() => {
     async function fetchStats() {
@@ -17,7 +26,7 @@ export default function AdminShell({ user, children }) {
         const res = await fetch("/api/admin/stats");
         if (res.ok) {
           const data = await res.json();
-          setOpenReportsCount(data.attention?.openReportsCount || 0);
+          setOpenReportsCount(data.attention?.openReportsCount ?? data.stats?.openReportsCount ?? 0);
         }
       } catch (err) {
         // Soft fail
@@ -27,9 +36,19 @@ export default function AdminShell({ user, children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row">
+    <div
+      ref={parallax.containerRef}
+      onPointerMove={parallax.onPointerMove}
+      onPointerLeave={parallax.onPointerLeave}
+      className="relative min-h-screen bg-gradient-hero dark:bg-gradient-hero-dark text-slate-900 dark:text-slate-100 flex flex-col md:flex-row overflow-x-clip"
+    >
+      {/* Interactive 3D landing stage background pinned to viewport */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <Spatial3DBackground parallax={parallax} priority subtle />
+      </div>
+
       {/* Mobile top bar: glass-bar */}
-      <header className="md:hidden sticky top-0 z-40 glass-bar border-b border-slate-200/60 dark:border-slate-800/60 px-4 py-3 flex items-center justify-between">
+      <header className="md:hidden sticky top-0 z-40 glass-bar border-b border-indigo-200/60 dark:border-indigo-900/60 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Shield size={20} className="text-primary-600 dark:text-primary-400" />
           <span className="font-bold text-base tracking-tight">Admin Console</span>
@@ -65,11 +84,11 @@ export default function AdminShell({ user, children }) {
 
       {/* Desktop sidebar & Mobile slide drawer */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-30 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-30 h-screen w-64 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-r border-indigo-200/70 dark:border-indigo-900/50 flex flex-col transition-transform duration-200 ease-in-out ${
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="p-4 border-b border-indigo-200/60 dark:border-indigo-900/50 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white shadow-sm">
               <Shield size={18} />
@@ -89,7 +108,7 @@ export default function AdminShell({ user, children }) {
         </div>
 
         {/* User bar at bottom of sidebar */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+        <div className="p-3 border-t border-indigo-200/60 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-slate-900/60">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 font-bold flex items-center justify-center text-xs shrink-0">
@@ -118,7 +137,7 @@ export default function AdminShell({ user, children }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 flex flex-col overflow-y-auto">
+      <main className="relative z-10 flex-1 min-w-0 flex flex-col overflow-y-auto">
         <div className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
           <PageEnter>{children}</PageEnter>
         </div>

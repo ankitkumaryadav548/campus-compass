@@ -112,7 +112,10 @@ export default function MyConnections({
   return (
     <div className="space-y-6">
       {/* Active Chats List */}
-      <Card className="divide-y divide-slate-100 dark:divide-slate-800 p-2 sm:p-3 overflow-hidden">
+      <Card
+        padding="p-2 sm:p-3"
+        className="bg-gradient-to-b from-purple-50/95 via-violet-50/90 to-indigo-50/85 dark:from-purple-950/60 dark:via-slate-900/90 dark:to-indigo-950/60 border-purple-200/80 dark:border-purple-800/50 space-y-1.5 overflow-hidden"
+      >
         {chats.length === 0 ? (
           <div className="p-8 text-center text-slate-500 text-xs">
             No active conversations right now.
@@ -130,7 +133,7 @@ export default function MyConnections({
 
       {/* Blocked Conversations Collapsible Section */}
       {blockedChats.length > 0 && (
-        <div className="border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+        <div className="border border-teal-200/70 dark:border-teal-800/60 rounded-2xl bg-gradient-to-b from-teal-50/80 to-sky-50/80 dark:from-slate-900 dark:to-sky-950/40 overflow-hidden shadow-xs">
           <button
             type="button"
             onClick={() => setShowBlocked((prev) => !prev)}

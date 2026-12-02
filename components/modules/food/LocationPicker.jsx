@@ -138,10 +138,18 @@ export default function LocationPicker({
   };
 
   const handleSelectCandidate = (cand) => {
+    const cleanLabel =
+      cand.label
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(", ") || cand.label;
+
     onOriginChange({
       lat: cand.lat,
       lng: cand.lng,
-      label: cand.label.split(",")[0] || cand.label,
+      label: cleanLabel,
       source: "search",
     });
     setCandidates([]);
@@ -164,6 +172,14 @@ export default function LocationPicker({
   };
 
   const isCampus = origin.source === "campus" || (!origin.source && origin.label === CAMPUS_NAME);
+  const sourceCaption =
+    origin.source === "search"
+      ? "Searched location"
+      : origin.source === "pin"
+      ? "Pinned location"
+      : origin.source === "gps"
+      ? "My location"
+      : "Searching around";
 
   return (
     <GlassCard
@@ -172,86 +188,90 @@ export default function LocationPicker({
       padding="p-2.5 sm:p-3"
       className="pointer-events-auto w-full shadow-lg space-y-2"
     >
-      {/* Compact Top Row: Origin label + quick actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 4 Location Options Row */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <Button
+          type="button"
+          size="sm"
+          variant={origin.source === "gps" ? "primary" : "secondary"}
+          loading={geoLoading}
+          disabled={geoLoading}
+          onClick={handleUseMyLocation}
+          leftIcon={<Navigation size={12} />}
+          className="text-[11px] min-h-[34px] px-2.5"
+        >
+          {geoLoading ? "Locating…" : "My location"}
+        </Button>
+
+        <Button
+          type="button"
+          size="sm"
+          variant={showSearchInput ? "primary" : "secondary"}
+          onClick={() => {
+            setShowSearchInput((prev) => !prev);
+            setSearchError(null);
+          }}
+          leftIcon={<Search size={12} />}
+          className="text-[11px] min-h-[34px] px-2.5"
+        >
+          Search
+        </Button>
+
+        <Button
+          type="button"
+          size="sm"
+          variant={pinModeActive ? "primary" : "secondary"}
+          onClick={onTogglePinMode}
+          leftIcon={<MapPin size={12} />}
+          className="text-[11px] min-h-[34px] px-2.5"
+        >
+          {pinModeActive ? "Pin active" : "Pin"}
+        </Button>
+
+        <Button
+          type="button"
+          size="sm"
+          variant={isCampus ? "primary" : "secondary"}
+          onClick={handleResetToCampus}
+          leftIcon={<GraduationCap size={12} />}
+          className="text-[11px] min-h-[34px] px-2.5"
+        >
+          Campus
+        </Button>
+      </div>
+
+      {/* Selected / Searched Location Readout directly below location buttons */}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span
-            className={`w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 ${MODULE_ACCENTS.food.iconBg} ${MODULE_ACCENTS.food.iconText}`}
+            className={`w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 ${MODULE_ACCENTS.food.iconBg} ${MODULE_ACCENTS.food.iconText}`}
           >
-            <MapPin size={14} aria-hidden="true" />
+            <MapPin size={13} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 block leading-none">
-              Searching around
+              {sourceCaption}
             </span>
-            <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5 leading-tight">
+            <p
+              title={origin.label}
+              className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5 leading-tight"
+            >
               {origin.label}
             </p>
           </div>
-          {!isCampus && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleResetToCampus}
-              leftIcon={<RotateCcw size={12} />}
-              className="text-[11px] text-slate-600 dark:text-slate-300 min-h-[32px] px-2 shrink-0"
-            >
-              Clear
-            </Button>
-          )}
         </div>
 
-        {/* 4 Location Options (compact horizontal group) */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        {!isCampus && (
           <Button
-            type="button"
             size="sm"
-            variant={origin.source === "gps" ? "primary" : "secondary"}
-            loading={geoLoading}
-            disabled={geoLoading}
-            onClick={handleUseMyLocation}
-            leftIcon={<Navigation size={12} />}
-            className="text-[11px] min-h-[34px] px-2.5"
-          >
-            {geoLoading ? "Locating…" : "My location"}
-          </Button>
-
-          <Button
-            type="button"
-            size="sm"
-            variant={showSearchInput ? "primary" : "secondary"}
-            onClick={() => {
-              setShowSearchInput((prev) => !prev);
-              setSearchError(null);
-            }}
-            leftIcon={<Search size={12} />}
-            className="text-[11px] min-h-[34px] px-2.5"
-          >
-            Search
-          </Button>
-
-          <Button
-            type="button"
-            size="sm"
-            variant={pinModeActive ? "primary" : "secondary"}
-            onClick={onTogglePinMode}
-            leftIcon={<MapPin size={12} />}
-            className="text-[11px] min-h-[34px] px-2.5"
-          >
-            {pinModeActive ? "Pin active" : "Pin"}
-          </Button>
-
-          <Button
-            type="button"
-            size="sm"
-            variant={isCampus ? "primary" : "secondary"}
+            variant="ghost"
             onClick={handleResetToCampus}
-            leftIcon={<GraduationCap size={12} />}
-            className="text-[11px] min-h-[34px] px-2.5"
+            leftIcon={<RotateCcw size={12} />}
+            className="text-[11px] text-slate-600 dark:text-slate-300 min-h-[30px] px-2 shrink-0"
           >
-            Campus
+            Clear
           </Button>
-        </div>
+        )}
       </div>
 
       {/* Geolocation Feedback / Accuracy */}

@@ -18,8 +18,10 @@ export default async function LanguagePage() {
     <AppShell>
       <div className="max-w-4xl mx-auto px-4 sm:px-0 py-6 sm:py-8">
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-1.5">
-            <Languages size={22} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-700/60 text-indigo-700 dark:text-indigo-300 inline-flex items-center justify-center shrink-0">
+              <Languages size={20} aria-hidden="true" />
+            </span>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               Language Help & Campus Glossary
             </h1>

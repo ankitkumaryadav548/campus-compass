@@ -40,11 +40,11 @@ export default function MessageBubble({
     >
       <div
         className={cn(
-          "relative max-w-[85%] sm:max-w-[75%] px-3.5 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap shadow-xs transition-colors",
-          // Bubble colors
+          "relative max-w-[85%] sm:max-w-[75%] px-3.5 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap shadow-xs transition-all duration-150",
+          // Interactive tinted bubble colors (no flat white)
           isMine
-            ? "bg-emerald-100 dark:bg-emerald-900/50 text-slate-900 dark:text-slate-100 border border-emerald-200 dark:border-emerald-800/60"
-            : "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700",
+            ? "bg-gradient-to-br from-teal-600 to-emerald-600 dark:from-teal-600 dark:to-emerald-700 text-white border border-teal-500/40 hover:brightness-105 hover:shadow-sm"
+            : "bg-gradient-to-br from-sky-100/95 via-indigo-50/95 to-violet-100/85 dark:from-slate-800 dark:via-indigo-950/65 dark:to-slate-800 text-slate-900 dark:text-slate-100 border border-indigo-200/80 dark:border-indigo-800/60 hover:border-indigo-400 dark:hover:border-indigo-600 hover:shadow-sm",
           // Border radii & WhatsApp tail styling
           "rounded-2xl",
           isMine && isFirstInGroup && "rounded-tr-xs",
@@ -59,14 +59,15 @@ export default function MessageBubble({
           className={cn(
             "float-right flex items-center gap-1 pl-2.5 pt-1 text-[10px] select-none leading-none",
             isMine
-              ? "text-slate-500 dark:text-slate-400"
-              : "text-slate-400 dark:text-slate-500"
+              ? "text-teal-100/90"
+              : "text-indigo-700/70 dark:text-indigo-300/75"
           )}
         >
           <span>{formattedTime}</span>
           {isMine && (
             <MessageTicks
               status={message.status}
+              tone="bubble"
               onRetry={() => onRetry?.(message)}
             />
           )}

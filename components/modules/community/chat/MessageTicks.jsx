@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Clock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export default function MessageTicks({ status, onRetry, className }) {
+export default function MessageTicks({ status, onRetry, className, tone = "default" }) {
   const prefersReducedMotion = useReducedMotion();
   const prevStatusRef = useRef(status);
   const [popSecondTick, setPopSecondTick] = useState(false);
@@ -28,14 +28,21 @@ export default function MessageTicks({ status, onRetry, className }) {
       <span
         role="status"
         aria-label="Failed to send"
-        className={cn("inline-flex items-center gap-1 text-rose-500", className)}
+        className={cn(
+          "inline-flex items-center gap-1",
+          tone === "bubble" ? "text-rose-200" : "text-rose-500",
+          className
+        )}
       >
         <AlertCircle size={13} aria-hidden="true" />
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="text-[10px] underline hover:text-rose-600 font-semibold cursor-pointer"
+            className={cn(
+              "text-[10px] underline font-semibold cursor-pointer",
+              tone === "bubble" ? "hover:text-white" : "hover:text-rose-600"
+            )}
           >
             Retry
           </button>
@@ -62,7 +69,11 @@ export default function MessageTicks({ status, onRetry, className }) {
           animate={{ opacity: 1, scale: 1 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.88 }}
           transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
-          className={cn("inline-flex items-center text-slate-400/90 dark:text-slate-400", className)}
+          className={cn(
+            "inline-flex items-center",
+            tone === "bubble" ? "text-teal-100/85" : "text-slate-400/90 dark:text-slate-400",
+            className
+          )}
           title="Sending..."
         >
           <Clock size={12} aria-hidden="true" />
@@ -78,7 +89,11 @@ export default function MessageTicks({ status, onRetry, className }) {
           className={cn(
             "inline-flex items-center transition-colors duration-200",
             isRead
-              ? "text-emerald-500 dark:text-emerald-400 font-bold"
+              ? tone === "bubble"
+                ? "text-lime-200 dark:text-emerald-300 font-bold"
+                : "text-emerald-500 dark:text-emerald-400 font-bold"
+              : tone === "bubble"
+              ? "text-teal-100/90"
               : "text-slate-400/90 dark:text-slate-400",
             className
           )}
