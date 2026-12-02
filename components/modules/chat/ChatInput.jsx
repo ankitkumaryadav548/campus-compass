@@ -49,7 +49,7 @@ export default function ChatInput({
     !input.trim() || isOverLimit || isLoading || disabled || waitSeconds > 0;
 
   return (
-    <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-b-2xl shadow-sm">
+    <div className="border-t border-slate-200/80 dark:border-slate-800/80 glass-bar p-3 sm:p-4 rounded-b-2xl">
       {waitSeconds > 0 && (
         <div className="mb-2 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 px-3 py-1.5 rounded-lg flex items-center justify-between">
           <span>Rate limit reached. Please wait before asking another question.</span>
@@ -78,7 +78,7 @@ export default function ChatInput({
                 : "Ask about SIM cards, bank accounts, checklist tasks, or campus terms…"
             }
             aria-label="Message the Campus Compass Assistant"
-            className="w-full resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white caret-slate-900 dark:caret-white placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
+            className="w-full resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white caret-slate-900 dark:caret-white placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
           />
         </div>
 

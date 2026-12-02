@@ -18,6 +18,7 @@
     "test:admin": "node scripts/test-admin-logic.js",
     "test:ui": "node scripts/test-ui-tokens.js",
     "test:landing": "node scripts/test-landing-content.js",
+    "test:motion": "node scripts/test-motion-rules.js",
     "test:food": "node scripts/test-food-logic.js",
     "test:chatdates": "node scripts/test-chat-dates.js",
     "test:personalization": "node --env-file=.env.local scripts/test-personalization.js",

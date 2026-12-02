@@ -9,6 +9,7 @@ import {
   Marker,
   Popup,
   Circle,
+  ZoomControl,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -40,26 +41,28 @@ function createPlacePin(place, isSelected = false) {
   const label = place.kind === "grocery" ? "G" : "F";
 
   const html = `
-    <div style="
-      width: ${size}px;
-      height: ${size}px;
-      background: ${color};
-      color: white;
-      border: 2px solid white;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      ${ring}
-      transition: all 0.2s ease;
-    ">
-      <span style="
-        transform: rotate(45deg);
-        font-size: ${isSelected ? 13 : 11}px;
-        font-weight: 700;
-      ">${label}</span>
+    <div class="food-pin-bounce" style="width: ${size}px; height: ${size}px;">
+      <div style="
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        color: white;
+        border: 2px solid white;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        ${ring}
+        transition: box-shadow 0.2s ease;
+      ">
+        <span style="
+          transform: rotate(45deg);
+          font-size: ${isSelected ? 13 : 11}px;
+          font-weight: 700;
+        ">${label}</span>
+      </div>
     </div>
   `;
 
@@ -75,20 +78,30 @@ function createPlacePin(place, isSelected = false) {
 function createOriginPin() {
   const size = 32;
   const html = `
-    <div style="
-      width: ${size}px;
-      height: ${size}px;
-      background: #4f46e5;
-      color: white;
-      border: 3px solid #ffffff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.35), 0 4px 10px rgba(0,0,0,0.3);
-      cursor: grab;
-    ">
-      <div style="width: 8px; height: 8px; background: white; border-radius: 50%;"></div>
+    <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center;">
+      <div class="origin-pin-pulse" style="
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        background: rgba(79, 70, 229, 0.35);
+        pointer-events: none;
+      "></div>
+      <div style="
+        position: relative;
+        width: ${size}px;
+        height: ${size}px;
+        background: #4f46e5;
+        color: white;
+        border: 3px solid #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        cursor: grab;
+      ">
+        <div style="width: 8px; height: 8px; background: white; border-radius: 50%;"></div>
+      </div>
     </div>
   `;
 
@@ -161,9 +174,36 @@ export default function FoodMap({
   onOriginChange,
   radius = 2000,
   pinModeActive = false,
+  hideLegendOnMobile = false,
 }) {
   const originIcon = useMemo(() => createOriginPin(), []);
   const containerRef = useRef(null);
+  const markerRefs = useRef({});
+  const prevSelectedKeyRef = useRef(selectedPlace?.placeKey || null);
+
+  // Bounce the newly selected marker once when selection changes (never on unrelated re-renders)
+  useEffect(() => {
+    const nextKey = selectedPlace?.placeKey || null;
+    if (nextKey && nextKey !== prevSelectedKeyRef.current) {
+      const marker = markerRefs.current[nextKey];
+      const pinEl = marker?.getElement?.()?.querySelector(".food-pin-bounce");
+      if (pinEl) {
+        pinEl.classList.remove("marker-bounce-once");
+        void pinEl.offsetWidth;
+        pinEl.classList.add("marker-bounce-once");
+      }
+    }
+    prevSelectedKeyRef.current = nextKey;
+  }, [selectedPlace?.placeKey]);
+
+  const pinIcons = useMemo(() => {
+    const map = new Map();
+    for (const place of places) {
+      const isSelected = selectedPlace?.placeKey === place.placeKey;
+      map.set(place.placeKey, createPlacePin(place, isSelected));
+    }
+    return map;
+  }, [places, selectedPlace?.placeKey]);
 
   // Clean up any lingering Leaflet ID on fast refresh
   useEffect(() => {
@@ -181,14 +221,16 @@ export default function FoodMap({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[400px] lg:h-[600px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm"
+      className="relative w-full h-[460px] sm:h-[520px] lg:h-[620px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm"
     >
       <MapContainer
         center={[origin.lat, origin.lng]}
         zoom={14}
+        zoomControl={false}
         scrollWheelZoom={false}
         className="w-full h-full z-10"
       >
+        <ZoomControl position="topright" />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -289,12 +331,18 @@ export default function FoodMap({
         {places.map((place) => {
           if (place.location?.lat == null || place.location?.lng == null) return null;
 
-          const isSelected = selectedPlace?.placeKey === place.placeKey;
-          const pinIcon = createPlacePin(place, isSelected);
+          const pinIcon = pinIcons.get(place.placeKey) || createPlacePin(place, false);
 
           return (
             <Marker
               key={place.placeKey}
+              ref={(el) => {
+                if (el) {
+                  markerRefs.current[place.placeKey] = el;
+                } else {
+                  delete markerRefs.current[place.placeKey];
+                }
+              }}
               position={[place.location.lat, place.location.lng]}
               icon={pinIcon}
               eventHandlers={{
@@ -334,8 +382,12 @@ export default function FoodMap({
         })}
       </MapContainer>
 
-      {/* Map Legend */}
-      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md text-[11px] space-y-1.5 pointer-events-auto">
+      {/* Map Legend (solid surface — no blur so map glass count stays <= 2) */}
+      <div
+        className={`absolute bottom-3 left-3 z-[400] bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md text-[11px] space-y-1.5 pointer-events-auto ${
+          hideLegendOnMobile ? "hidden sm:block" : "block"
+        }`}
+      >
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0" />
           <span className="text-slate-700 dark:text-slate-300 font-medium">Search origin</span>

@@ -32,17 +32,18 @@ const itemVariants = {
 export function Stagger({
   children,
   staggerStep = MOTION_CONFIG.staggerStepMs / 1000,
+  enabled = true,
   as = "div",
   className,
   ...props
 }) {
   const shouldReduceMotion = useReducedMotion();
   const Component = motion[as] || motion.div;
-  const effectiveStep = shouldReduceMotion ? 0 : staggerStep;
+  const effectiveStep = shouldReduceMotion || !enabled ? 0 : staggerStep;
 
   return (
     <Component
-      initial="hidden"
+      initial={shouldReduceMotion || !enabled ? false : "hidden"}
       animate="visible"
       custom={effectiveStep}
       variants={containerVariants}
@@ -57,16 +58,26 @@ export function Stagger({
 export function StaggerItem({
   children,
   y = MOTION_CONFIG.distances.ySmall,
+  enabled = true,
   as = "div",
   className,
   ...props
 }) {
   const shouldReduceMotion = useReducedMotion();
   const Component = motion[as] || motion.div;
-  const effectiveY = shouldReduceMotion ? 0 : y;
+  const effectiveY = shouldReduceMotion || !enabled ? 0 : y;
+
+  if (!enabled) {
+    return (
+      <div className={className} {...props}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <Component
+      initial={shouldReduceMotion ? false : undefined}
       variants={itemVariants}
       custom={effectiveY}
       className={className}

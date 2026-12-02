@@ -5,8 +5,10 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Users, Sparkles, Globe, Info, MessageSquare, Search, SlidersHorizontal, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -29,6 +31,7 @@ export default function PeopleSection({
   onConnectionsChanged,
   onGoToInvitations,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const toast = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -436,7 +439,11 @@ export default function PeopleSection({
             return (
               <Card
                 key={person._id}
-                className="p-4 flex flex-col justify-between border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-card-hover transition-all"
+                hover
+                gradientBorder
+                accentClass={MODULE_ACCENTS.community.topEdge}
+                padding="p-4"
+                className="flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start gap-3 mb-3">
@@ -494,61 +501,72 @@ export default function PeopleSection({
                   )}
                 </div>
 
-                {/* One button by relation */}
+                {/* One button by relation with opacity crossfade and fixed height */}
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 min-h-[44px] flex items-center">
-                  {person.relation === "active" && person.matchId ? (
-                    <Link
-                      href={`/community/chat/${person.matchId}`}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-semibold hover:bg-primary-700 transition-colors shadow-sm min-h-[44px]"
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={person.relation || "invite"}
+                      initial={prefersReducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+                      className="w-full"
                     >
-                      <MessageSquare size={13} aria-hidden="true" /> Open chat
-                    </Link>
-                  ) : person.relation === "invited" ? (
-                    <div className="w-full flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        Invitation sent
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCancelInvite(person)}
-                        className="text-xs text-danger-600 dark:text-danger-400 hover:underline font-medium min-h-[44px] px-2 flex items-center"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : person.relation === "received" ? (
-                    <div className="w-full flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
-                        Wants to chat with you
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={onGoToInvitations}
-                        className="text-xs min-h-[38px]"
-                      >
-                        Invitations
-                      </Button>
-                    </div>
-                  ) : person.relation === "unavailable" ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled
-                      className="w-full min-h-[44px] opacity-60 cursor-not-allowed"
-                    >
-                      Not available right now
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      className="w-full min-h-[44px]"
-                      onClick={() => setInviteTarget({ _id: person._id, name: cleanName })}
-                    >
-                      Invite
-                    </Button>
-                  )}
+                      {person.relation === "active" && person.matchId ? (
+                        <Link
+                          href={`/community/chat/${person.matchId}`}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-semibold hover:bg-primary-700 transition-colors shadow-sm min-h-[44px]"
+                        >
+                          <MessageSquare size={13} aria-hidden="true" /> Open chat
+                        </Link>
+                      ) : person.relation === "invited" ? (
+                        <div className="w-full flex items-center justify-between gap-2 min-h-[44px]">
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            Invitation sent
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCancelInvite(person)}
+                            className="text-xs text-danger-600 dark:text-danger-400 hover:underline font-medium min-h-[44px] px-2 flex items-center"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : person.relation === "received" ? (
+                        <div className="w-full flex items-center justify-between gap-2 min-h-[44px]">
+                          <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+                            Wants to chat with you
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={onGoToInvitations}
+                            className="text-xs min-h-[38px]"
+                          >
+                            Invitations
+                          </Button>
+                        </div>
+                      ) : person.relation === "unavailable" ? (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled
+                          className="w-full min-h-[44px] opacity-60 cursor-not-allowed"
+                        >
+                          Not available right now
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          className="w-full min-h-[44px]"
+                          onClick={() => setInviteTarget({ _id: person._id, name: cleanName })}
+                        >
+                          Invite
+                        </Button>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </Card>
             );

@@ -3,6 +3,7 @@
 // Upcoming campus and cultural mixer events with optimistic RSVP toggling.
 
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar,
   MapPin,
@@ -12,12 +13,15 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
+import { CountUp } from "@/components/motion/CountUp";
 import { useToast } from "@/components/ui/Toast";
 
 export default function EventsSection({ events: initialEvents, userCountry }) {
+  const prefersReducedMotion = useReducedMotion();
   const toast = useToast();
   const [events, setEvents] = useState(initialEvents);
   const [updatingId, setUpdatingId] = useState(null);
@@ -110,8 +114,12 @@ export default function EventsSection({ events: initialEvents, userCountry }) {
           return (
             <Card
               key={event._id}
+              hover
+              gradientBorder
+              accentClass={MODULE_ACCENTS.community.topEdge}
+              padding="p-5"
               className={cn(
-                "p-5 flex flex-col justify-between transition-all duration-150",
+                "flex flex-col justify-between transition-colors duration-150",
                 event.isAttending
                   ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10"
                   : ""
@@ -167,9 +175,11 @@ export default function EventsSection({ events: initialEvents, userCountry }) {
 
               {/* Footer: Attendee count & RSVP button */}
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 tabular-nums">
                   <Users size={13} className="text-slate-400" aria-hidden="true" />
-                  {event.attendeeCount} {event.attendeeCount === 1 ? "attending" : "attending"}
+                  <span>
+                    <CountUp value={event.attendeeCount} durationMs={300} /> attending
+                  </span>
                 </span>
 
                 <button
@@ -177,21 +187,32 @@ export default function EventsSection({ events: initialEvents, userCountry }) {
                   disabled={isUpdating}
                   onClick={() => handleToggleRsvp(event)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 min-h-[36px]",
+                    "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 min-h-[36px] min-w-[132px]",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                     event.isAttending
                       ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm"
                       : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                   )}
                 >
-                  {isUpdating ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : event.isAttending ? (
-                    <Check size={12} strokeWidth={2.5} />
-                  ) : (
-                    <Plus size={12} />
-                  )}
-                  {event.isAttending ? "I will attend" : "RSVP to attend"}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={isUpdating ? "updating" : event.isAttending ? "attending" : "rsvp"}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -2 }}
+                      transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      {isUpdating ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : event.isAttending ? (
+                        <Check size={12} strokeWidth={2.5} />
+                      ) : (
+                        <Plus size={12} />
+                      )}
+                      <span>{event.isAttending ? "I will attend" : "RSVP to attend"}</span>
+                    </motion.span>
+                  </AnimatePresence>
                 </button>
               </div>
             </Card>

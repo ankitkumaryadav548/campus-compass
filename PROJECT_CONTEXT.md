@@ -259,12 +259,16 @@ components/
     Stagger.jsx
     CountUp.jsx
     PageEnter.jsx
+    GlobalCursorTrail.jsx
   layout/
+    AppShell.jsx
+    AppShellStage.jsx
   modules/
     auth/
       AuthShowcasePanel.jsx
     landing/
       Hero.jsx
+      InteractiveParallaxBackdrop.jsx
       ProblemStrip.jsx
       FeatureGrid.jsx
       PersonalizationDemo.jsx
@@ -325,6 +329,8 @@ scripts/
   test-ui-tokens.js
   test-landing-content.js
 public/
+  images/
+    landing/
 ```
 
 ---
@@ -366,7 +372,7 @@ Sidebar on desktop dashboard, bottom or drawer navigation on mobile.
 ### Landing Page & Copy Rules
 - Section modules live in `components/modules/landing/` (`Hero`, `ProblemStrip`, `FeatureGrid`, `PersonalizationDemo`, `HowItWorks`, `FinalCta`) with static copy in `lib/landing/content.js`.
 - **Copy rules:** sentence case, plain verbs, specific; no all-caps labels; no eyebrow label above every heading; no `->` arrows on buttons; no single highlighted word inside headlines; numbered markers only for genuine sequences (`How it works`); buttons say exactly what happens (e.g. `"Create your account"`); no invented statistics, percentages, testimonials, logos, or claims.
-- **Globe:** `Hero3DGlobe` loads via `next/dynamic` (`ssr: false`) with a matching-size placeholder and dynamically imports `lib/map/worldLand110m.js`.
+- **Globe & 3D Backdrops:** `Hero3DGlobe` loads via `next/dynamic` (`ssr: false`) with a matching-size placeholder and dynamically imports `lib/map/worldLand110m.js`. `InteractiveParallaxBackdrop` provides transform-only cursor-reactive 3D background parallax (`prefers-reduced-motion` safe) over bespoke 3D illustrations in `public/images/landing/` across `Hero`, `PersonalizationDemo`, and `FinalCta`.
 
 ### Depth System & Module Accents
 - **Depth tokens (`lib/motion/depthTokens.js`):** Primary-hue tinted elevation levels `0`–`3` (`alpha <= 0.35`, strictly increasing offset & blur) for light/dark modes, plus 1px top `edgeLight`. Exposed via `.depth-1`, `.depth-2`, `.depth-3`, `.edge-light` in `globals.css` and `tailwind.config.js`. Never animate shadows directly; `.hover-lift` fades a `::before` shadow pseudo-element opacity alongside `translateY(-2px)`.
@@ -375,19 +381,25 @@ Sidebar on desktop dashboard, bottom or drawer navigation on mobile.
   - `depth-1` + `edge-light` (`variant="default"`): supporting cards (Dashboard stat/guide/buddy/event/food/profile cards, Checklist progress/completion summary, Guide documents/providers/tips/verification cards).
   - Flat / `depth-0` (`variant="flat"`): individual list rows (`ChecklistItemCard`, `StepCard`, rows inside `"Do this next"`).
   - No tilt (`Tilt3DCard`) and no glassmorphism on working-page content cards.
-- **Mount-once entrance rule:** Working-page `Stagger` entrances play strictly on first mount per pathname and must never replay on `router.refresh()`, data re-renders, or return navigation. Guarded by `DashboardMountEntrance` (`DashboardMountItem`) in `components/modules/dashboard/DashboardMountEntrance.jsx` (used on `app/dashboard/page.jsx`).
+- **Mount-once & animate-only-new-items rules:**
+  - Working-page `Stagger` entrances play strictly on first mount per pathname and must never replay on `router.refresh()`, data re-renders, or return navigation (`DashboardMountEntrance` in `components/modules/dashboard/DashboardMountEntrance.jsx`).
+  - Dynamic result/message/answer lists animate **only new items**, never replaying on filter changes, polls, history prepends, retries, or parent re-renders:
+    - Food Finder: `shouldAnimateFoodResults` (`lib/motion/foodAnimation.js`, capped at `FOOD_STAGGER_LIMIT = 8`) animates only when origin or radius search changes; filter changes fade the count only.
+    - Direct Chat: `getNewMessageIds` (`lib/chat/getNewMessageIds.js`) animates only newly appended messages after initial load, ignoring initial history, 3s unchanged polls, prepended `"Load older messages"`, and pending/retry replacements.
+    - AI Chatbot: `getRevealDelays` (`lib/chatbot/reveal.js`, 60ms steps capped at `8` blocks, zeroed under reduced motion) reveals each block once per answer arrival.
+- **PageEnter transform-clearing rule:** `PageEnter` (`components/motion/PageEnter.jsx`) clears its inline `transform` and `willChange` (`transform: "none", willChange: "auto"`) once the entrance animation completes (and immediately under reduced motion) so fixed/sticky descendant bars and portals never inherit a transformed containing block.
 - **Module accents (`lib/ui/moduleAccents.js`):** Full static Tailwind strings per area (`guides` indigo, `checklist` emerald, `food` amber, `community` teal, `chat` sky), applied only to icon badges and thin top edges.
 
 ### Motion & Glass (Motion Foundation 2.0)
 - **Durations:** fast 150ms, base 250ms, slow 400ms (nothing above 600ms). Centralized in `lib/motion/config.js`.
 - **Easings & Springs:** standard ease-out `[0.16, 1, 0.3, 1]`, spring presets (`stiffness: 380, damping: 30`). Stagger step 70ms.
-- **Glass Token Hierarchy:**
-  - `bar`: alpha 0.75 light / 0.72 dark, 12px blur. (Navbar, AppShell mobile bar).
-  - `panel`: alpha 0.86 light / 0.86 dark, 16px blur. (Modals, Toasts, Menus).
-  - `float`: alpha 0.72 light / 0.70 dark, 10px blur. (Pills, floating tooltips).
+- **Glass Token Hierarchy (max 2 visible glass layers per viewport):**
+  - `bar`: alpha 0.75 light / 0.72 dark, 12px blur — Navbar, AppShell mobile bar, Peer Chat (`ChatHeader` & `MessageInput`), AI Chatbot `ChatInput`.
+  - `panel`: alpha 0.86 light / 0.86 dark, 16px blur — Modals (portaled to `document.body`), Toasts, NotificationBell desktop dropdown & mobile bottom sheet (both portaled to `document.body` outside the `glass-bar` header so backdrop blur renders accurately).
+  - `float`: alpha 0.72 light / 0.70 dark, 10px blur — Landing hero pills and Food Finder map overlays only (`LocationPicker` compact top bar + `SelectedPlaceCard` bottom card with `pointer-events-auto` restricted to the card surface, hidden while `PlaceDetailModal` is open).
   - All text-bearing glass enforces alpha >= 0.70, blur <= 16px, and verified WCAG AA contrast >= 4.5:1 against worst-case backdrops.
   - Solid opaque fallbacks via `@supports not (backdrop-filter: blur(1px))`, `@media (prefers-reduced-transparency: reduce)`, `forced-colors`, and dev `.simulate-no-blur`.
-- **Keyframe Utilities:** shimmer (`translateX(-100%)` to `translateX(100%)`), float (4px, 4s), pop (scale 0.85 to 1.08 to 1), shake, draw-check.
+- **Keyframe Utilities:** shimmer (`translateX(-100%)` to `translateX(100%)`), float (4px, 4s), pop (scale 0.85 to 1.08 to 1), shake, draw-check, `.origin-pin-pulse`, `.marker-bounce-once`, `.online-dot-pulse`.
 - **Hover Lift:** `.hover-lift` (`translateY(-2px)`, stronger border and shadow in 200ms) for interactive cards.
 - **Reduced Motion:** Fully honors `prefers-reduced-motion` and dev `.simulate-reduced-motion`.
 - Skeleton loaders, Toast notifications, Progress bars (scaleX transform with CountUp percentage).

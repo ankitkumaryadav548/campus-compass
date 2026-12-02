@@ -16,10 +16,12 @@ const PRIMARY_ROUTES = [
   { label: "Uganda", lat: 0.3, lon: 32.6, color: "#d97706" },
   { label: "Vietnam", lat: 21.0, lon: 105.8, color: "#e11d48" },
   { label: "Nigeria", lat: 9.1, lon: 7.5, color: "#0284c7" },
+  { label: "Kenya", lat: -1.3, lon: 36.8, color: "#f59e0b" },
+  { label: "Dubai (UAE)", lat: 25.2, lon: 55.3, color: "#7c3aed" },
+  { label: "Papua New Guinea", lat: -6.3, lon: 143.9, color: "#0d9488" },
 ];
 
 const SECONDARY_ROUTES = [
-  { lat: -1.3, lon: 36.8, color: "#f59e0b" },
   { lat: 5.6, lon: -0.2, color: "#3b82f6" },
   { lat: 27.7, lon: 85.3, color: "#8b5cf6" },
   { lat: -6.2, lon: 106.8, color: "#f43f5e" },
@@ -200,11 +202,17 @@ function StaticGlobeFallback({ className }) {
       <ellipse cx="160" cy="160" rx="110" ry="44" className="stroke-indigo-300/70 dark:stroke-indigo-700/70" strokeWidth="1.2" />
       <ellipse cx="160" cy="160" rx="52" ry="110" className="stroke-indigo-300/70 dark:stroke-indigo-700/70" strokeWidth="1.2" />
       <circle cx="112" cy="168" r="5" fill="#d97706" />
+      <circle cx="122" cy="176" r="5" fill="#f59e0b" />
+      <circle cx="144" cy="134" r="5" fill="#7c3aed" />
       <circle cx="206" cy="144" r="5" fill="#e11d48" />
+      <circle cx="238" cy="178" r="5" fill="#0d9488" />
       <circle cx="94" cy="152" r="5" fill="#0284c7" />
       <circle cx="176" cy="136" r="6" fill="#059669" />
       <path d="M112 168 Q144 115 176 136" stroke="#d97706" strokeWidth="2" />
+      <path d="M122 176 Q152 135 176 136" stroke="#f59e0b" strokeWidth="1.8" />
+      <path d="M144 134 Q160 116 176 136" stroke="#7c3aed" strokeWidth="1.8" />
       <path d="M206 144 Q192 122 176 136" stroke="#e11d48" strokeWidth="2" />
+      <path d="M238 178 Q210 138 176 136" stroke="#0d9488" strokeWidth="1.8" />
       <path d="M94 152 Q136 105 176 136" stroke="#0284c7" strokeWidth="2" />
     </svg>
   );
@@ -423,8 +431,8 @@ export default function Hero3DGlobe({ className = "" }) {
             ? "rgba(129, 140, 248, 0.22)"
             : "rgba(79, 70, 229, 0.16)"
           : isDark
-          ? "rgba(148, 163, 184, 0.10)"
-          : "rgba(99, 102, 241, 0.09)";
+            ? "rgba(148, 163, 184, 0.10)"
+            : "rgba(99, 102, 241, 0.09)";
         drawSegmentedPath(ctx, projectedLine, (pt) => pt.rot[2] > 0.02, stroke, line.equator ? 1.1 : 0.75);
       });
 
@@ -548,11 +556,12 @@ export default function Hero3DGlobe({ className = "" }) {
         ctx.globalAlpha = 1;
       });
 
-      // Primary country & campus pins with high-contrast >= 4.5:1 pill labels
+      // Primary country & campus pins with high-contrast >= 4.5:1 non-overlapping pill labels
       const pins = [
-        ...PRIMARY_ROUTES.map((r) => ({ label: r.label, color: r.color, vec: latLonToVec(r.lat, r.lon, 1) })),
         { label: HUB.label, color: HUB.color, vec: hubVec, isHub: true },
+        ...PRIMARY_ROUTES.map((r) => ({ label: r.label, color: r.color, vec: latLonToVec(r.lat, r.lon, 1) })),
       ];
+      const placedBoxes = [];
 
       pins.forEach((pin) => {
         const rot = rotatePoint(pin.vec, rotX, rotY);
@@ -582,8 +591,25 @@ export default function Hero3DGlobe({ className = "" }) {
           const padX = 8;
           const boxW = textWidth + padX * 2;
           const boxH = 22;
-          const lx = px - boxW / 2;
-          const ly = py - 27;
+          const lx = Math.max(6, Math.min(width - boxW - 6, px - boxW / 2));
+
+          const candidateOffsets = [-27, 11, -52, 36];
+          let ly = Math.max(4, Math.min(height - boxH - 4, py + candidateOffsets[0]));
+          for (let o = 0; o < candidateOffsets.length; o++) {
+            const tryY = Math.max(4, Math.min(height - boxH - 4, py + candidateOffsets[o]));
+            const overlaps = placedBoxes.some(
+              (b) =>
+                lx < b.x + b.w + 4 &&
+                lx + boxW + 4 > b.x &&
+                tryY < b.y + b.h + 4 &&
+                tryY + boxH + 4 > b.y
+            );
+            if (!overlaps) {
+              ly = tryY;
+              break;
+            }
+          }
+          placedBoxes.push({ x: lx, y: ly, w: boxW, h: boxH });
 
           ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.96)";
           ctx.strokeStyle = isDark ? "rgba(129, 140, 248, 0.55)" : "rgba(79, 70, 229, 0.35)";

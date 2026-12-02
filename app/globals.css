@@ -263,6 +263,58 @@
   background-color: #0f172a !important;
 }
 
+@keyframes origin-pin-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.12;
+  }
+}
+
+@keyframes marker-bounce-once {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-7px) scale(1.08);
+  }
+  70% {
+    transform: translateY(1px) scale(0.98);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes online-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.72;
+  }
+}
+
+.origin-pin-pulse {
+  animation: origin-pin-pulse 3s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.marker-bounce-once {
+  animation: marker-bounce-once 320ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  transform-origin: bottom center;
+}
+
+.online-dot-pulse {
+  animation: online-dot-pulse 3.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
 /* ── Reduced motion overrides (OS media query & dev simulation class) ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -276,6 +328,9 @@
   .animate-pop,
   .animate-shake,
   .animate-blob,
+  .origin-pin-pulse,
+  .marker-bounce-once,
+  .online-dot-pulse,
   .hover-lift:hover {
     animation: none !important;
     transform: none !important;
@@ -299,6 +354,9 @@
 .simulate-reduced-motion .animate-pop,
 .simulate-reduced-motion .animate-shake,
 .simulate-reduced-motion .animate-blob,
+.simulate-reduced-motion .origin-pin-pulse,
+.simulate-reduced-motion .marker-bounce-once,
+.simulate-reduced-motion .online-dot-pulse,
 .simulate-reduced-motion .hover-lift:hover {
   animation: none !important;
   transform: none !important;

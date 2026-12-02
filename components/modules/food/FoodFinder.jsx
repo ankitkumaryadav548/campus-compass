@@ -13,6 +13,8 @@ import LocationPicker from "./LocationPicker";
 import FoodFilters from "./FoodFilters";
 import PlaceList from "./PlaceList";
 import PlaceDetailModal from "./PlaceDetailModal";
+import SelectedPlaceCard from "./SelectedPlaceCard";
+import { getFoodSearchKey } from "@/lib/motion/foodAnimation";
 
 const STORAGE_KEY = "campus_compass_food_origin";
 
@@ -58,6 +60,7 @@ export default function FoodFinder({ savedDiet = null, currentUserId }) {
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [completedSearchKey, setCompletedSearchKey] = useState("");
 
   // Client filter states (instant, zero network requests)
   const [diet, setDiet] = useState(() => defaultDietFilter(savedDiet));
@@ -122,6 +125,7 @@ export default function FoodFinder({ savedDiet = null, currentUserId }) {
 
       setRawPlaces(data.places || []);
       setMeta(data.meta || null);
+      setCompletedSearchKey(getFoodSearchKey(currentOrigin, currentRadius));
     } catch (err) {
       if (reqId === requestIdRef.current && err.name !== "AbortError") {
         setError(err);
@@ -184,17 +188,14 @@ export default function FoodFinder({ savedDiet = null, currentUserId }) {
     );
   }, []);
 
+  const filterKey = useMemo(
+    () => `${diet}|${hideUnconfirmed}|${type}|${cuisine}|${search.trim()}|${sort}`,
+    [diet, hideUnconfirmed, type, cuisine, search, sort]
+  );
+
   return (
     <div className="space-y-5">
-      {/* 1. Location Picker Card */}
-      <LocationPicker
-        origin={origin}
-        onOriginChange={handleOriginChange}
-        pinModeActive={pinModeActive}
-        onTogglePinMode={() => setPinModeActive((prev) => !prev)}
-      />
-
-      {/* 2. Filters Card */}
+      {/* 1. Solid Filters Bar */}
       <FoodFilters
         diet={diet}
         onDietChange={setDiet}
@@ -216,40 +217,54 @@ export default function FoodFinder({ savedDiet = null, currentUserId }) {
       />
 
       {/* Mobile Toggle: List vs Map (rendered below 1024px) */}
-      <div className="flex lg:hidden items-center justify-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 max-w-xs mx-auto">
-        <button
-          type="button"
-          onClick={() => setMobileView("list")}
-          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all min-h-[38px] ${
-            mobileView === "list"
-              ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-400"
-          }`}
-        >
-          <List size={14} /> List view
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileView("map")}
-          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all min-h-[38px] ${
-            mobileView === "map"
-              ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-400"
-          }`}
-        >
-          <MapIcon size={14} /> Map view
-        </button>
+      <div className="flex lg:hidden items-center justify-between gap-3">
+        <div className="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 flex-1 max-w-xs">
+          <button
+            type="button"
+            onClick={() => setMobileView("list")}
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all min-h-[38px] ${
+              mobileView === "list"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            <List size={14} /> List view
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView("map")}
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all min-h-[38px] ${
+              mobileView === "map"
+                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            <MapIcon size={14} /> Map view
+          </button>
+        </div>
+
+        {mobileView === "list" && (
+          <button
+            type="button"
+            onClick={() => setMobileView("map")}
+            className="text-xs font-semibold text-amber-700 dark:text-amber-300 truncate max-w-[42%] underline underline-offset-2"
+          >
+            Near: {origin.label}
+          </button>
+        )}
       </div>
 
-      {/* 3. Main Content: List & Map side-by-side on desktop (>=1024px); exactly one on mobile */}
+      {/* 2. Main Content: Place List + Hero Map (with 2 compact floating glass overlays) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left column: Place List (always on desktop; mobile if view is 'list') */}
-        <div className={`lg:col-span-7 space-y-4 ${mobileView === "map" ? "hidden lg:block" : "block"}`}>
+        {/* Place List (solid cards) */}
+        <div className={`lg:col-span-5 space-y-4 ${mobileView === "map" ? "hidden lg:block" : "block"}`}>
           <PlaceList
             places={visiblePlaces}
             origin={origin}
             meta={meta}
             dietMode={diet}
+            searchKey={completedSearchKey}
+            filterKey={filterKey}
             selectedPlace={selectedPlace}
             onSelectPlace={(place) => {
               setSelectedPlace(place);
@@ -263,18 +278,45 @@ export default function FoodFinder({ savedDiet = null, currentUserId }) {
           />
         </div>
 
-        {/* Right column: Sticky Map (always on desktop; mobile if view is 'map') */}
-        <div className={`lg:col-span-5 lg:sticky lg:top-20 ${mobileView === "list" ? "hidden lg:block" : "block"}`}>
-          <FoodMap
-            places={visiblePlaces}
-            selectedPlace={selectedPlace}
-            onSelectPlace={(place) => setSelectedPlace(place)}
-            onOpenDetails={(place) => setModalPlace(place)}
-            origin={origin}
-            onOriginChange={handleOriginChange}
-            radius={radius}
-            pinModeActive={pinModeActive}
-          />
+        {/* Hero Map Column */}
+        <div className={`lg:col-span-7 lg:sticky lg:top-20 ${mobileView === "list" ? "hidden lg:block" : "block"}`}>
+          <div className="relative">
+            <FoodMap
+              places={visiblePlaces}
+              selectedPlace={selectedPlace}
+              onSelectPlace={(place) => setSelectedPlace(place)}
+              onOpenDetails={(place) => setModalPlace(place)}
+              origin={origin}
+              onOriginChange={handleOriginChange}
+              radius={radius}
+              pinModeActive={pinModeActive}
+              hideLegendOnMobile={Boolean(selectedPlace && !modalPlace)}
+            />
+
+            {/* Floating glass overlays over the map (hidden while modal is open so max 2 glass layers) */}
+            {!modalPlace && (
+              <>
+                <div className="pointer-events-none absolute top-3 left-3 right-14 z-[410]">
+                  <LocationPicker
+                    origin={origin}
+                    onOriginChange={handleOriginChange}
+                    pinModeActive={pinModeActive}
+                    onTogglePinMode={() => setPinModeActive((prev) => !prev)}
+                  />
+                </div>
+
+                <div className="pointer-events-none absolute bottom-3 inset-x-3 sm:left-auto sm:right-3 z-[410] flex justify-end">
+                  <SelectedPlaceCard
+                    place={selectedPlace}
+                    origin={origin}
+                    searchKey={completedSearchKey}
+                    onClose={() => setSelectedPlace(null)}
+                    onOpenDetails={(place) => setModalPlace(place)}
+                  />
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
