@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { Menu, X, Shield, LogOut } from "lucide-react";
 import AdminNav from "./AdminNav";
+import PageEnter from "@/components/motion/PageEnter";
 
 export default function AdminShell({ user, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -27,8 +28,8 @@ export default function AdminShell({ user, children }) {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row">
-      {/* Mobile top bar */}
-      <header className="md:hidden sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      {/* Mobile top bar: glass-bar */}
+      <header className="md:hidden sticky top-0 z-40 glass-bar border-b border-slate-200/60 dark:border-slate-800/60 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Shield size={20} className="text-primary-600 dark:text-primary-400" />
           <span className="font-bold text-base tracking-tight">Admin Console</span>
@@ -57,7 +58,7 @@ export default function AdminShell({ user, children }) {
       {/* Mobile drawer backdrop */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-0 z-30 bg-black/40 backdrop-blur-sm"
+          className="md:hidden fixed inset-0 z-30 bg-black/50"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -119,7 +120,7 @@ export default function AdminShell({ user, children }) {
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 flex flex-col overflow-y-auto">
         <div className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
-          {children}
+          <PageEnter>{children}</PageEnter>
         </div>
       </main>
     </div>

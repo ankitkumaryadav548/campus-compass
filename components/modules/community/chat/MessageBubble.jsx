@@ -2,8 +2,10 @@
 // components/modules/community/chat/MessageBubble.jsx
 // WhatsApp-style message bubble with grouping, tails, timestamps, and status ticks.
 
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { timeOfDay } from "@/lib/chatDates";
+import { MOTION_CONFIG } from "@/lib/motion/config";
 import MessageTicks from "./MessageTicks";
 
 export default function MessageBubble({
@@ -11,12 +13,25 @@ export default function MessageBubble({
   isMine,
   isFirstInGroup,
   isLastInGroup,
+  isNewlyArrived = false,
   onRetry,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const formattedTime = timeOfDay(message.createdAt);
+  const animateEntry = Boolean(isNewlyArrived && !prefersReducedMotion);
 
   return (
-    <div
+    <motion.div
+      initial={
+        animateEntry
+          ? { opacity: 0, y: 8, x: isMine ? 8 : -8 }
+          : false
+      }
+      animate={{ opacity: 1, y: 0, x: 0 }}
+      transition={{
+        duration: MOTION_CONFIG.durations.fast / 1000,
+        ease: MOTION_CONFIG.easings.easeOut,
+      }}
       className={cn(
         "flex flex-col select-text",
         isMine ? "items-end" : "items-start",
@@ -57,6 +72,6 @@ export default function MessageBubble({
           )}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }

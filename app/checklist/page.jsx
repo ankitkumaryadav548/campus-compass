@@ -2,13 +2,15 @@
 // Arrival checklist – Server Component.
 // Fetches and merges data server-side; hands off interactivity to ChecklistClient.
 
+import { CheckSquare, Globe } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { connectDB } from "@/lib/mongodb";
 import { getChecklistForUser } from "@/lib/checklist";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
+import { cn } from "@/lib/utils";
 import AppShell from "@/components/layout/AppShell";
 import ChecklistClient from "@/components/modules/checklist/ChecklistClient";
 import Badge from "@/components/ui/Badge";
-import { CheckSquare, Globe } from "lucide-react";
 
 export const metadata = {
   title: "Arrival Checklist – Campus Compass",
@@ -24,10 +26,18 @@ export default async function ChecklistPage() {
   return (
     <AppShell>
       <div className="max-w-2xl mx-auto px-4 sm:px-0 py-6 sm:py-8">
-        {/* Page header */}
         <div className="mb-6">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <CheckSquare size={22} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+            <div
+              className={cn(
+                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
+                MODULE_ACCENTS.checklist.iconBg,
+                MODULE_ACCENTS.checklist.iconText,
+                MODULE_ACCENTS.checklist.iconRing
+              )}
+            >
+              <CheckSquare size={18} aria-hidden="true" />
+            </div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               Your arrival checklist
             </h1>
@@ -38,7 +48,7 @@ export default async function ChecklistPage() {
               </Badge>
             )}
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Everything you need to do to get settled. Work through these at your own pace.
           </p>
         </div>

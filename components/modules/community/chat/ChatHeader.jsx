@@ -67,7 +67,7 @@ export default function ChatHeader({
   }, [menuOpen]);
 
   return (
-    <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center justify-between gap-3 shrink-0 relative">
+    <div className="p-3 sm:p-4 border-b border-slate-200/80 dark:border-slate-800/80 glass-bar flex items-center justify-between gap-3 shrink-0 relative z-10">
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <Link
           href={backHref}
@@ -84,7 +84,7 @@ export default function ChatHeader({
           </div>
           {isUserOnline && (
             <span
-              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 online-dot-pulse"
               title="Online"
               aria-label="Online"
             />

@@ -25,8 +25,8 @@ import {
 import { Input } from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Badge from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import AuthShowcasePanel from "@/components/modules/auth/AuthShowcasePanel";
 
 // Demo accounts for local development testing
 const DEMO_ACCOUNTS = [
@@ -52,7 +52,13 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isShaking, setIsShaking] = useState(false);
   const [showDemoBox, setShowDemoBox] = useState(false);
+
+  const triggerShake = () => {
+    setIsShaking(false);
+    requestAnimationFrame(() => setIsShaking(true));
+  };
 
   // Sync role param if URL changes
   useEffect(() => {
@@ -83,6 +89,7 @@ function LoginForm() {
   const handleTabSwitch = (tab) => {
     setActiveTab(tab);
     setErrorMessage("");
+    setIsShaking(false);
     setEmail("");
     setPassword("");
   };
@@ -93,6 +100,7 @@ function LoginForm() {
 
     if (!email.trim() || !password) {
       setErrorMessage("Please enter both email and password.");
+      triggerShake();
       return;
     }
 
@@ -116,6 +124,7 @@ function LoginForm() {
         }
 
         setErrorMessage(errorText);
+        triggerShake();
         toast({
           message: errorText,
           type: "error",
@@ -135,6 +144,7 @@ function LoginForm() {
           await signOut({ redirect: false });
           const deniedMsg = "Access Denied: This account is not an authorized administrator. Please switch to Student Login.";
           setErrorMessage(deniedMsg);
+          triggerShake();
           toast({
             message: "Admin privileges required.",
             type: "error",
@@ -148,6 +158,7 @@ function LoginForm() {
           await signOut({ redirect: false });
           const deniedMsg = "This is an administrator account. Please switch to Admin Login to access the admin panel.";
           setErrorMessage(deniedMsg);
+          triggerShake();
           toast({
             message: "Administrator account. Please use Admin Login.",
             type: "error",
@@ -170,6 +181,7 @@ function LoginForm() {
       }
     } catch {
       setErrorMessage("An unexpected error occurred. Please try again.");
+      triggerShake();
       toast({
         message: "An unexpected error occurred. Please try again.",
         type: "error",
@@ -188,118 +200,65 @@ function LoginForm() {
     activeTab === "admin" ? acc.role === "admin" : acc.role !== "admin"
   );
 
+  const showcaseBenefits =
+    activeTab === "admin"
+      ? [
+          {
+            icon: <ShieldCheck size={18} className="text-teal-300" aria-hidden="true" />,
+            title: "Verified guide publishing",
+            description: "Draft, verify, and target guides by nationality and visa type.",
+          },
+          {
+            icon: <ShieldAlert size={18} className="text-amber-300" aria-hidden="true" />,
+            title: "Safety moderation",
+            description: "Review student safety reports and protect community standards.",
+          },
+          {
+            icon: <Users size={18} className="text-indigo-200" aria-hidden="true" />,
+            title: "Audit logging",
+            description: "Keep an immutable operational log for every admin action.",
+          },
+        ]
+      : [
+          {
+            icon: <CheckCircle2 size={18} className="text-teal-300" aria-hidden="true" />,
+            title: "Country-specific guidance",
+            description: "Step-by-step documentation tailored to your home country.",
+          },
+          {
+            icon: <Users size={18} className="text-amber-300" aria-hidden="true" />,
+            title: "Senior buddy matches",
+            description: "Connect with experienced peers who understand your transition.",
+          },
+          {
+            icon: <ShieldCheck size={18} className="text-indigo-200" aria-hidden="true" />,
+            title: "Verified campus resources",
+            description: "Reliable food spots, banking steps, and official campus guides.",
+          },
+        ];
+
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950">
-      {/* ── Left Branding Panel (Desktop Only) ────────────────────────── */}
-      <div className={`hidden lg:flex lg:w-1/2 p-12 text-white flex-col justify-between relative overflow-hidden transition-colors duration-300 ${
-        activeTab === "admin"
-          ? "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-r border-slate-800"
-          : "bg-gradient-primary"
-      }`}>
-        {/* Decorative background blobs */}
-        <div aria-hidden="true" className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div aria-hidden="true" className="absolute -bottom-24 -right-24 w-96 h-96 bg-violet-400/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-2xl font-extrabold text-white mb-2">
-            <Compass size={32} className="text-white" />
-            <span>Campus Compass</span>
-          </Link>
-          <p className="text-indigo-100 text-sm max-w-sm mt-1">
-            {activeTab === "admin"
-              ? "University Administrator Operations & Moderation Console"
-              : "Personalized, country-aware support for international students."}
-          </p>
-        </div>
-
-        <div className="relative z-10 my-auto py-12 max-w-md">
-          <Badge variant="neutral" className="bg-white/20 text-white border-white/30 mb-6">
-            {activeTab === "admin" ? "🛡️ University Admin Portal" : "✨ Welcome Back"}
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-white leading-tight">
-            {activeTab === "admin"
-              ? "Manage campus operations with authoritative control."
-              : "Your home away from home starts here."}
-          </h1>
-          <p className="text-indigo-100 mb-8">
-            {activeTab === "admin"
-              ? "Publish country-tailored guides, curate arrival checklists, verify campus food dietary labels, review safety reports, and manage peer buddy recognitions."
-              : "Log in to access your country-specific checklist, trusted SIM and banking guides, food places, and senior buddy network."}
-          </p>
-
-          <div className="space-y-4">
-            {activeTab === "admin" ? (
-              <>
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <ShieldCheck size={18} className="text-teal-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Verified Guide Publishing</h2>
-                    <p className="text-xs text-indigo-100">Draft, verify, and target guides by nationality and visa type.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <ShieldAlert size={18} className="text-amber-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Safety & Conduct Moderation</h2>
-                    <p className="text-xs text-indigo-100">Handle student reports and protect community standards.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <Users size={18} className="text-indigo-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Immutable Audit Logging</h2>
-                    <p className="text-xs text-indigo-100">Full accountability and tamper-proof operational records.</p>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <CheckCircle2 size={18} className="text-teal-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Country-Specific Guidance</h2>
-                    <p className="text-xs text-indigo-100">Step-by-step documentation tailored to your nationality.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <Users size={18} className="text-amber-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Senior Buddy Matches</h2>
-                    <p className="text-xs text-indigo-100">Connect with experienced seniors who understand your transition.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                    <ShieldCheck size={18} className="text-indigo-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">Verified Campus Resources</h2>
-                    <p className="text-xs text-indigo-100">Reliable food spots, banks, and official campus channels.</p>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="relative z-10 text-xs text-indigo-200">
-          © {new Date().getFullYear()} Campus Compass · All rights reserved.
-        </div>
-      </div>
+      <AuthShowcasePanel
+        variant={activeTab}
+        subtitle={
+          activeTab === "admin"
+            ? "University administrator operations and moderation console."
+            : "Personalized, country-aware support for international students."
+        }
+        heading={
+          activeTab === "admin"
+            ? "Manage campus operations with clear oversight."
+            : "Welcome back to your campus plan."
+        }
+        description={
+          activeTab === "admin"
+            ? "Publish guides, curate arrival checklists, verify food labels, and review community safety reports."
+            : "Sign in to view your arrival checklist, SIM and banking guides, nearby dining, and buddy messages."
+        }
+        benefits={showcaseBenefits}
+        footerText={`© ${new Date().getFullYear()} Campus Compass`}
+      />
 
       {/* ── Right Form Column ─────────────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
@@ -307,17 +266,20 @@ function LoginForm() {
           {/* Mobile brand header */}
           <div className="lg:hidden text-center">
             <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-primary-600 dark:text-primary-400">
-              <Compass size={28} />
+              <Compass size={26} aria-hidden="true" />
               <span>Campus Compass</span>
             </Link>
-            <p className="text-xs text-slate-500 mt-1">International Student Support Platform</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">International student support platform</p>
           </div>
 
-          <Card className={`shadow-lg border ${
-            activeTab === "admin"
-              ? "border-indigo-200 dark:border-indigo-900/60"
-              : "border-slate-200 dark:border-slate-800"
-          }`}>
+          <Card
+            onAnimationEnd={() => setIsShaking(false)}
+            className={`bg-white dark:bg-slate-900 depth-2 edge-light border ${
+              activeTab === "admin"
+                ? "border-indigo-200 dark:border-indigo-900/60"
+                : "border-slate-200 dark:border-slate-800"
+            } ${isShaking ? "animate-shake" : ""}`}
+          >
             {/* ── Segmented Role Switcher Tabs (Inside Card, Upper of Email & Password) ── */}
             <div className="bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl flex items-center border border-slate-200 dark:border-slate-700 shadow-inner mb-6">
               <button
@@ -326,10 +288,10 @@ function LoginForm() {
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   activeTab === "student"
                     ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                <GraduationCap size={16} />
+                <GraduationCap size={16} aria-hidden="true" />
                 <span>Student Login</span>
               </button>
 
@@ -339,25 +301,31 @@ function LoginForm() {
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   activeTab === "admin"
                     ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                <ShieldCheck size={16} />
+                <ShieldCheck size={16} aria-hidden="true" />
                 <span>Admin Login</span>
               </button>
             </div>
 
             {errorMessage && (
               <div
+                id="login-form-error"
                 role="alert"
-                className="mb-5 p-3.5 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 text-danger-700 dark:text-danger-300 text-sm flex items-start gap-2.5"
+                className="mb-5 p-3.5 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 text-danger-700 dark:text-danger-200 text-sm flex items-start gap-2.5"
               >
-                <ShieldAlert size={18} className="shrink-0 mt-0.5" />
+                <ShieldAlert size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="leading-snug">{errorMessage}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form
+              onSubmit={handleSubmit}
+              aria-describedby={errorMessage ? "login-form-error" : undefined}
+              className="space-y-4"
+              noValidate
+            >
               <Input
                 id="login-email"
                 type="email"
@@ -366,6 +334,7 @@ function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 leftIcon={Mail}
+                aria-describedby={errorMessage ? "login-form-error" : undefined}
                 required
                 autoComplete="email"
               />
@@ -378,6 +347,7 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 leftIcon={Lock}
+                aria-describedby={errorMessage ? "login-form-error" : undefined}
                 required
                 autoComplete="current-password"
                 rightElement={

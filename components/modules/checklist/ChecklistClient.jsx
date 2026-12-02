@@ -1,27 +1,31 @@
 "use client";
 // components/modules/checklist/ChecklistClient.jsx
-// Main interactive wrapper: handles filtering, grouping, optimistic updates,
-// toasts, and the celebration card.
+// Interactive checklist: filtering, grouping, optimistic updates, CountUp progress, and aria-live status.
 
 import { useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { PartyPopper, AlertCircle, CheckSquare } from "lucide-react";
 import Link from "next/link";
+import { LayoutGroup } from "framer-motion";
+import { AlertCircle, CheckSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MOTION_CONFIG } from "@/lib/motion/config";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import { useToast } from "@/components/ui/Toast";
+import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
+import CountUp from "@/components/motion/CountUp";
+import EmptyState from "@/components/ui/EmptyState";
 import FilterTabs from "./FilterTabs";
 import ChecklistGroup from "./ChecklistGroup";
 import ChecklistItemCard from "./ChecklistItemCard";
-import EmptyState from "@/components/ui/EmptyState";
 
 function motivatingLine(done, total) {
   if (total === 0) return "";
-  if (done === 0) return "Every journey starts with the first step. Tick your first item when you're ready!";
-  if (done === total) return "You're fully set up! Welcome to campus life — you've got this.";
-  if (done / total >= 0.75) return "Almost there! Just a few more tasks to complete your setup.";
-  if (done / total >= 0.5) return "Great progress! You're more than halfway through your arrival checklist.";
-  return "Good start! Keep going — completing these early makes everything easier.";
+  if (done === 0) return "Tick your first item when you are ready.";
+  if (done === total) return "All arrival checklist items are complete.";
+  if (done / total >= 0.75) return "Almost finished with your arrival setup.";
+  if (done / total >= 0.5) return "More than halfway through your arrival checklist.";
+  return "Good progress on your arrival checklist.";
 }
 
 function groupItems(items) {
@@ -54,6 +58,7 @@ export default function ChecklistClient({ initialItems, hasArrivalDate }) {
   const [items, setItems] = useState(initialItems);
   const [activeTab, setActiveTab] = useState("all");
   const [pendingId, setPendingId] = useState(null);
+  const [announcement, setAnnouncement] = useState("");
 
   const doneCount = useMemo(() => items.filter((i) => i.status === "done").length, [items]);
   const totalCount = items.length;
@@ -79,11 +84,14 @@ export default function ChecklistClient({ initialItems, hasArrivalDate }) {
     async (itemId, newStatus) => {
       if (pendingId) return;
 
+      const targetItem = items.find((i) => i._id === itemId);
+      const itemLabel = targetItem?.title?.replace(/^\[SAMPLE\]\s*/i, "") || "Checklist item";
+
       setPendingId(itemId);
-      // Optimistic update
       setItems((prev) =>
         prev.map((item) => (item._id === itemId ? { ...item, status: newStatus } : item))
       );
+      setAnnouncement(`${itemLabel} marked as ${newStatus}.`);
 
       try {
         const res = await fetch("/api/checklist", {
@@ -98,25 +106,24 @@ export default function ChecklistClient({ initialItems, hasArrivalDate }) {
         }
 
         if (newStatus === "done") {
-          toast({ message: "Great work! Item marked as complete.", type: "success" });
+          toast({ message: "Item marked as complete.", type: "success" });
         }
 
-        // Keep dashboard counts fresh
         router.refresh();
       } catch (err) {
-        // Roll back on failure
         const rollbackStatus = newStatus === "done" ? "pending" : "done";
         setItems((prev) =>
           prev.map((item) =>
             item._id === itemId ? { ...item, status: rollbackStatus } : item
           )
         );
+        setAnnouncement(`Could not update ${itemLabel}. Reverted to ${rollbackStatus}.`);
         toast({ message: err.message || "Could not save your change. Please try again.", type: "error" });
       } finally {
         setPendingId(null);
       }
     },
-    [pendingId, toast, router]
+    [pendingId, items, toast, router]
   );
 
   const groups = useMemo(() => groupItems(visibleItems), [visibleItems]);
@@ -125,24 +132,26 @@ export default function ChecklistClient({ initialItems, hasArrivalDate }) {
 
   return (
     <div>
-      {/* No arrival date banner */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
       {!hasArrivalDate && (
-        <div className="mb-5 flex items-start gap-3 p-4 rounded-xl border border-warning-200 bg-warning-50 dark:bg-warning-900/10 dark:border-warning-700">
+        <div className="mb-5 flex items-start gap-3 p-4 rounded-xl border border-warning-200 bg-warning-50 dark:bg-warning-900/15 dark:border-warning-700">
           <AlertCircle
             size={18}
-            className="text-warning-600 dark:text-warning-400 shrink-0 mt-0.5"
+            className="text-warning-700 dark:text-warning-300 shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-warning-800 dark:text-warning-300 mb-0.5">
+            <p className="text-sm font-medium text-warning-900 dark:text-warning-200 mb-0.5">
               Deadlines need your arrival date
             </p>
-            <p className="text-xs text-warning-700 dark:text-warning-400">
-              Your checklist works fine now, but deadline badges won&apos;t show until you add your
-              arrival date.{" "}
+            <p className="text-xs text-warning-800 dark:text-warning-300">
+              Your checklist works now, and deadline badges appear once you add your arrival date.{" "}
               <Link
                 href="/onboarding"
-                className="underline underline-offset-2 hover:no-underline font-medium"
+                className="underline underline-offset-2 hover:no-underline font-semibold"
               >
                 Update your profile
               </Link>
@@ -151,111 +160,148 @@ export default function ChecklistClient({ initialItems, hasArrivalDate }) {
         </div>
       )}
 
-      {/* Progress summary */}
-      <div className="mb-6">
+      {/* Progress summary card */}
+      <Card
+        variant="default"
+        gradientBorder
+        accentClass={MODULE_ACCENTS.checklist.topEdge}
+        className="mb-6 p-5"
+      >
         <div className="flex items-baseline justify-between mb-2">
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-            {doneCount} of {totalCount} done
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+            <CountUp
+              value={doneCount}
+              duration={MOTION_CONFIG.durations.countUpChange}
+              changeDuration={MOTION_CONFIG.durations.countUpChange}
+            />{" "}
+            of {totalCount} done
           </p>
-          <span className="text-sm font-bold text-primary-600 dark:text-primary-400">{progress}%</span>
+          <span className="text-sm font-bold text-primary-700 dark:text-primary-300 tabular-nums">
+            <CountUp
+              value={progress}
+              duration={MOTION_CONFIG.durations.countUpChange}
+              changeDuration={MOTION_CONFIG.durations.countUpChange}
+              suffix="%"
+            />
+          </span>
         </div>
-        <ProgressBar value={progress} size="lg" showLabel={false} />
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <ProgressBar value={progress} color="success" size="lg" showLabel={false} />
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
           {motivatingLine(doneCount, totalCount)}
         </p>
-      </div>
+      </Card>
 
       {/* Filter tabs */}
       <div className="mb-5">
-        <FilterTabs activeTab={activeTab} counts={counts} onTabChange={setActiveTab} />
+        <FilterTabs
+          activeTab={activeTab}
+          counts={counts}
+          onTabChange={(tabId) => {
+            setActiveTab(tabId);
+            setAnnouncement(`Showing ${tabId} checklist items.`);
+          }}
+        />
       </div>
 
-      {/* Celebration card */}
+      {/* Quiet 100% completion card */}
       {isAllDone && activeTab === "all" && (
-        <div
-          className={cn(
-            "mb-6 flex items-center gap-4 p-5 rounded-2xl border",
-            "bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200",
-            "dark:from-emerald-900/20 dark:to-teal-900/20 dark:border-emerald-700"
-          )}
+        <Card
+          variant="default"
+          gradientBorder
+          accentClass={MODULE_ACCENTS.checklist.topEdge}
+          className="mb-6 flex items-center gap-3.5 p-4"
         >
-          <PartyPopper
-            size={32}
-            className="text-emerald-600 dark:text-emerald-400 shrink-0"
-            aria-hidden="true"
-          />
-          <div>
-            <p className="font-semibold text-emerald-800 dark:text-emerald-300 text-sm mb-0.5">
-              You&apos;re fully set up!
-            </p>
-            <p className="text-xs text-emerald-700 dark:text-emerald-400">
-              Every item on your arrival checklist is complete. Welcome to campus — you&apos;re ready
-              to go!
-            </p>
+          <div
+            className={cn(
+              "w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+              MODULE_ACCENTS.checklist.iconBg,
+              MODULE_ACCENTS.checklist.iconText
+            )}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 13l4 4L19 7"
+                strokeDasharray="24"
+                className="animate-draw-check"
+              />
+            </svg>
           </div>
-        </div>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            All arrival checklist items are complete.
+          </p>
+        </Card>
       )}
 
       {/* Item list */}
-      {totalCount === 0 ? (
-        <EmptyState
-          icon={<CheckSquare size={32} />}
-          title="No checklist items yet"
-          description="Checklist items for your region haven't been added yet. Check back soon or contact your international office."
-        />
-      ) : visibleItems.length === 0 ? (
-        <p className="text-sm text-center text-slate-400 dark:text-slate-500 py-8">
-          No items match this filter right now.
-        </p>
-      ) : showGrouped ? (
-        <>
-          <ChecklistGroup
-            title="Overdue"
-            items={groups.overdue}
-            onToggle={handleToggle}
-            pendingId={pendingId}
+      <LayoutGroup id="checklist-groups">
+        {totalCount === 0 ? (
+          <EmptyState
+            icon={<CheckSquare size={32} />}
+            title="No checklist items yet"
+            description="Checklist items for your region haven't been added yet. Check back soon or contact your international office."
           />
-          <ChecklistGroup
-            title="Due this week"
-            items={groups.dueThisWeek}
-            onToggle={handleToggle}
-            pendingId={pendingId}
-          />
-          <ChecklistGroup
-            title="Later"
-            items={groups.later}
-            onToggle={handleToggle}
-            pendingId={pendingId}
-          />
-          <ChecklistGroup
-            title="No deadline"
-            items={groups.noDeadline}
-            onToggle={handleToggle}
-            pendingId={pendingId}
-          />
-          {activeTab === "all" && (
+        ) : visibleItems.length === 0 ? (
+          <p className="text-sm text-center text-slate-600 dark:text-slate-300 py-8">
+            No items match this filter right now.
+          </p>
+        ) : showGrouped ? (
+          <>
             <ChecklistGroup
-              title="Completed"
-              items={groups.done}
-              defaultCollapsed
+              title="Overdue"
+              items={groups.overdue}
               onToggle={handleToggle}
               pendingId={pendingId}
             />
-          )}
-        </>
-      ) : (
-        // Done and Overdue tabs – flat list
-        <div className="flex flex-col gap-2">
-          {visibleItems.map((item) => (
-            <ChecklistItemCard
-              key={item._id}
-              item={item}
+            <ChecklistGroup
+              title="Due this week"
+              items={groups.dueThisWeek}
               onToggle={handleToggle}
-              isPending={pendingId === item._id}
+              pendingId={pendingId}
             />
-          ))}
-        </div>
-      )}
+            <ChecklistGroup
+              title="Later"
+              items={groups.later}
+              onToggle={handleToggle}
+              pendingId={pendingId}
+            />
+            <ChecklistGroup
+              title="No deadline"
+              items={groups.noDeadline}
+              onToggle={handleToggle}
+              pendingId={pendingId}
+            />
+            {activeTab === "all" && (
+              <ChecklistGroup
+                title="Completed"
+                items={groups.done}
+                defaultCollapsed
+                onToggle={handleToggle}
+                pendingId={pendingId}
+              />
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {visibleItems.map((item) => (
+              <ChecklistItemCard
+                key={item._id}
+                item={item}
+                onToggle={handleToggle}
+                isPending={pendingId === item._id}
+              />
+            ))}
+          </div>
+        )}
+      </LayoutGroup>
     </div>
   );
 }

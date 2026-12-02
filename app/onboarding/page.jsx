@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Compass, ArrowLeft, ArrowRight } from "lucide-react";
+import { MOTION_CONFIG } from "@/lib/motion/config";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
@@ -23,32 +24,40 @@ const ONBOARDING_STEPS = [
   { step: 4, title: "Review" }
 ];
 
-const slideVariants = {
+const getSlideVariants = (reducedMotion) => ({
   enter: (direction) => ({
-    x: direction > 0 ? 40 : -40,
-    opacity: 0
+    x: reducedMotion ? 0 : direction > 0 ? 40 : -40,
+    opacity: 0,
   }),
   center: {
     x: 0,
     opacity: 1,
-    transition: { duration: 0.3, ease: "easeOut" }
+    transition: {
+      duration: reducedMotion ? 0.01 : MOTION_CONFIG.durations.base / 1000,
+      ease: MOTION_CONFIG.easings.easeOut,
+    },
   },
   exit: (direction) => ({
-    x: direction > 0 ? -40 : 40,
+    x: reducedMotion ? 0 : direction > 0 ? -40 : 40,
     opacity: 0,
-    transition: { duration: 0.2, ease: "easeIn" }
-  })
-};
+    transition: {
+      duration: reducedMotion ? 0.01 : MOTION_CONFIG.durations.fast / 1000,
+      ease: MOTION_CONFIG.easings.easeOut,
+    },
+  }),
+});
 
 export default function OnboardingPage() {
   const router = useRouter();
   const { data: session, status, update } = useSession();
   const toast = useToast();
+  const prefersReducedMotion = useReducedMotion();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessState, setShowSuccessState] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -181,6 +190,9 @@ export default function OnboardingPage() {
 
   const handleSubmitProfile = async () => {
     setIsSubmitting(true);
+    setShowSuccessState(true);
+    const startedAt = Date.now();
+
     try {
       const res = await fetch("/api/users", {
         method: "PATCH",
@@ -194,6 +206,9 @@ export default function OnboardingPage() {
         throw new Error(data.error || "Failed to save onboarding details.");
       }
 
+      // Refresh the client session to populate updated country and onboardingDone
+      await update({ onboardingDone: true, country: formData.country });
+
       toast({
         message: isEditMode
           ? "Profile updated successfully!"
@@ -201,11 +216,16 @@ export default function OnboardingPage() {
         type: "success"
       });
 
-      // Refresh the client session to populate updated country and onboardingDone
-      await update({ onboardingDone: true, country: formData.country });
+      const elapsed = Date.now() - startedAt;
+      const remaining = prefersReducedMotion ? 0 : Math.min(700, Math.max(0, 700 - elapsed));
+      if (remaining > 0) {
+        await new Promise((resolve) => setTimeout(resolve, remaining));
+      }
+
       // Direct navigation ensures the updated JWT cookie is evaluated by middleware
       window.location.href = "/dashboard";
     } catch (error) {
+      setShowSuccessState(false);
       toast({
         message: error.message || "Failed to save profile. Please check your answers.",
         type: "error"
@@ -225,8 +245,10 @@ export default function OnboardingPage() {
     );
   }
 
+  const slideVariants = getSlideVariants(prefersReducedMotion);
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-8 px-4 sm:px-6 lg:px-8 bg-gradient-hero dark:bg-slate-950 relative overflow-hidden flex flex-col justify-between">
+    <div className="min-h-[calc(100vh-4rem)] py-8 px-4 sm:px-6 lg:px-8 bg-gradient-hero dark:bg-gradient-hero-dark relative overflow-hidden flex flex-col justify-between">
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <div className="blob w-96 h-96 bg-indigo-200/50 dark:bg-indigo-900/30 -top-20 -left-20" />
         <div className="blob w-80 h-80 bg-violet-200/50 dark:bg-violet-900/30 bottom-10 -right-20" />
@@ -238,7 +260,7 @@ export default function OnboardingPage() {
             href="/"
             className="inline-flex items-center gap-2 text-primary-600 dark:text-primary-400 font-bold text-xl hover:opacity-85 transition-opacity"
           >
-            <Compass size={26} />
+            <Compass size={26} aria-hidden="true" />
             <span>Campus Compass</span>
           </Link>
 
@@ -249,7 +271,7 @@ export default function OnboardingPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
               {isEditMode ? `Welcome back, ${firstName}` : `Let's get you set up, ${firstName}`}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-md mx-auto">
               {isEditMode
                 ? "Update your details below to refresh your personalized campus guides and buddy matches."
                 : "Just 4 quick steps so we can show you the right SIM card, food, and community."}
@@ -263,85 +285,116 @@ export default function OnboardingPage() {
           onStepClick={jumpToStep}
         />
 
-        <Card className="shadow-xl border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={currentStep}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              {currentStep === 1 && (
-                <StepOrigin
-                  formData={formData}
-                  onChange={handleFieldChange}
-                  errors={errors}
-                />
-              )}
-
-              {currentStep === 2 && (
-                <StepDiet
-                  formData={formData}
-                  onChange={handleFieldChange}
-                  errors={errors}
-                />
-              )}
-
-              {currentStep === 3 && (
-                <StepStay
-                  formData={formData}
-                  onChange={handleFieldChange}
-                  errors={errors}
-                />
-              )}
-
-              {currentStep === 4 && (
-                <StepReview
-                  formData={formData}
-                  onEditStep={jumpToStep}
-                  onBioChange={(val) => handleFieldChange("bio", val)}
-                  isEditMode={isEditMode}
-                  isSubmitting={isSubmitting}
-                  onSubmit={handleSubmitProfile}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {currentStep < 4 && (
-            <div className="flex items-center justify-between pt-8 mt-6 border-t border-slate-100 dark:border-slate-800">
-              {currentStep > 1 ? (
-                <Button
-                  type="button"
-                  onClick={handleBack}
-                  variant="ghost"
-                  size="md"
-                  leftIcon={ArrowLeft}
+        <Card className="depth-2 edge-light border-slate-200 dark:border-slate-800 p-6 sm:p-8 bg-white dark:bg-slate-900">
+          {showSuccessState ? (
+            <div className="py-10 text-center space-y-4" role="status" aria-live="polite">
+              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-7 h-7 text-emerald-600 dark:text-emerald-400"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  Back
-                </Button>
-              ) : (
-                <div />
-              )}
-
-              <Button
-                type="button"
-                onClick={handleNext}
-                variant="primary"
-                size="md"
-                disabled={!isCurrentStepValid()}
-                rightIcon={ArrowRight}
-              >
-                Continue
-              </Button>
+                  <path
+                    d="M5 13l4 4L19 7"
+                    strokeDasharray="24"
+                    className="animate-draw-check"
+                  />
+                </svg>
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                {isEditMode ? "Updating your profile" : "Setting up your campus plan"}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Saving your details and opening your dashboard...
+              </p>
             </div>
+          ) : (
+            <>
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={currentStep}
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                >
+                  {currentStep === 1 && (
+                    <StepOrigin
+                      formData={formData}
+                      onChange={handleFieldChange}
+                      errors={errors}
+                    />
+                  )}
+
+                  {currentStep === 2 && (
+                    <StepDiet
+                      formData={formData}
+                      onChange={handleFieldChange}
+                      errors={errors}
+                    />
+                  )}
+
+                  {currentStep === 3 && (
+                    <StepStay
+                      formData={formData}
+                      onChange={handleFieldChange}
+                      errors={errors}
+                    />
+                  )}
+
+                  {currentStep === 4 && (
+                    <StepReview
+                      formData={formData}
+                      onEditStep={jumpToStep}
+                      onBioChange={(val) => handleFieldChange("bio", val)}
+                      isEditMode={isEditMode}
+                      isSubmitting={isSubmitting}
+                      onSubmit={handleSubmitProfile}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+
+              {currentStep < 4 && (
+                <div className="flex items-center justify-between pt-8 mt-6 border-t border-slate-100 dark:border-slate-800">
+                  {currentStep > 1 ? (
+                    <Button
+                      type="button"
+                      onClick={handleBack}
+                      variant="ghost"
+                      size="md"
+                      leftIcon={ArrowLeft}
+                    >
+                      Back
+                    </Button>
+                  ) : (
+                    <div />
+                  )}
+
+                  <Button
+                    type="button"
+                    onClick={handleNext}
+                    variant="primary"
+                    size="md"
+                    disabled={!isCurrentStepValid()}
+                    rightIcon={ArrowRight}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </Card>
       </div>
 
-      <div className="text-center text-xs text-slate-400 py-4 relative z-10">
+      <div className="text-center text-xs text-slate-600 dark:text-slate-300 py-4 relative z-10">
         Need assistance? Check in with your university&apos;s international student office.
       </div>
     </div>

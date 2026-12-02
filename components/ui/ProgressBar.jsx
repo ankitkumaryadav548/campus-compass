@@ -1,8 +1,11 @@
 // components/ui/ProgressBar.jsx
 "use client";
 
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { MOTION_CONFIG } from "@/lib/motion/config";
+import CountUp from "@/components/motion/CountUp";
 
 const colorMap = {
   primary: "bg-gradient-primary",
@@ -13,6 +16,8 @@ const colorMap = {
 
 /**
  * ProgressBar – animated horizontal progress indicator.
+ * Fill animates on viewport entry using scaleX with origin-left (never width).
+ * Percentage label uses CountUp for smooth numerical animation.
  *
  * @param {number} value        0–100
  * @param {string} color        primary | success | warning | danger
@@ -28,25 +33,28 @@ export default function ProgressBar({
   size = "md",
   className,
 }) {
-  const [width, setWidth] = useState(0);
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "0px 0px -40px 0px" });
+  const prefersReducedMotion = useReducedMotion();
 
-  // Animate on mount
-  useEffect(() => {
-    const timer = setTimeout(() => setWidth(Math.min(100, Math.max(0, value))), 100);
-    return () => clearTimeout(timer);
-  }, [value]);
-
+  const clampedValue = Math.min(100, Math.max(0, value));
   const heights = { sm: "h-1.5", md: "h-2.5", lg: "h-4" };
+  const targetScale = clampedValue / 100;
 
   return (
-    <div className={cn("w-full", className)}>
+    <div ref={containerRef} className={cn("w-full", className)}>
       {showLabel && (
         <div className="flex justify-between items-center mb-1">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-slate-600 dark:text-slate-300">
             {label || "Progress"}
           </span>
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            {Math.round(value)}%
+          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <CountUp
+              value={Math.round(clampedValue)}
+              duration={MOTION_CONFIG.durations.countUpChange}
+              changeDuration={MOTION_CONFIG.durations.countUpChange}
+              suffix="%"
+            />
           </span>
         </div>
       )}
@@ -56,16 +64,22 @@ export default function ProgressBar({
           heights[size]
         )}
         role="progressbar"
-        aria-valuenow={Math.round(value)}
+        aria-valuenow={Math.round(clampedValue)}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div
+        <motion.div
           className={cn(
-            "h-full rounded-full transition-all duration-700 ease-out",
+            "h-full rounded-full origin-left",
             colorMap[color] || colorMap.primary
           )}
-          style={{ width: `${width}%` }}
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: prefersReducedMotion || isInView ? targetScale : 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0.01 : MOTION_CONFIG.durations.countUpChange / 1000,
+            ease: MOTION_CONFIG.easings.easeOut,
+          }}
+          style={{ width: "100%" }}
         />
       </div>
     </div>

@@ -172,6 +172,41 @@ runTest("validateChecklistInput: accepts valid item and rejects invalid category
   assert.equal(invalid.valid, false);
 });
 
+runTest("validateChecklistInput: rejects empty region and accepts ['ALL'] and ['Uganda']", () => {
+  const empty = validateChecklistInput({
+    title: "Task with empty region",
+    region: [],
+  });
+  assert.equal(empty.valid, false);
+  assert.ok(empty.errors.some((e) => e.includes("At least one region is required")));
+
+  const all = validateChecklistInput({
+    title: "Task with ALL region",
+    region: ["ALL"],
+  });
+  assert.equal(all.valid, true);
+  assert.deepEqual(all.value.region, ["ALL"]);
+
+  const uganda = validateChecklistInput({
+    title: "Task with Uganda region",
+    region: ["Uganda"],
+  });
+  assert.equal(uganda.valid, true);
+  assert.deepEqual(uganda.value.region, ["Uganda"]);
+});
+
+runTest("validateChecklistInput: update payload that contains region keeps its region value", () => {
+  const updatePayload = {
+    title: "Updated Checklist Item",
+    description: "New details",
+    region: ["Uganda", "NP"],
+    deadlineOffsetDays: 5,
+  };
+  const result = validateChecklistInput(updatePayload);
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.value.region, ["Uganda", "NP"]);
+});
+
 runTest("validateEventInput: requires title, date, location, and valid category", () => {
   const valid = validateEventInput({
     title: "Campus Mixer",

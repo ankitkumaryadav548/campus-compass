@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
 
 export default function StepProgress({ steps, currentStep, onStepClick }) {
+  const progressRatio = steps.length > 1 ? (currentStep - 1) / (steps.length - 1) : 0;
+
   return (
     <div className="w-full max-w-xl mx-auto mb-8">
       <div className="flex items-center justify-between relative">
@@ -10,9 +12,9 @@ export default function StepProgress({ steps, currentStep, onStepClick }) {
         />
         <div
           aria-hidden="true"
-          className="absolute left-6 top-4 h-0.5 bg-primary-600 transition-all duration-300 -z-0"
+          className="absolute left-6 right-6 top-4 h-0.5 bg-primary-600 origin-left transition-transform duration-base ease-out-custom -z-0"
           style={{
-            width: `${((currentStep - 1) / (steps.length - 1)) * 100}%`
+            transform: `scaleX(${progressRatio})`,
           }}
         />
 

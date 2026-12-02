@@ -23,8 +23,8 @@ import {
 import { Input } from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Badge from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import AuthShowcasePanel from "@/components/modules/auth/AuthShowcasePanel";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -153,71 +153,34 @@ export default function RegisterPage() {
     }
   };
 
+  const registerBenefits = [
+    {
+      icon: <Globe2 size={18} className="text-teal-300" aria-hidden="true" />,
+      title: "Country-aware guidance",
+      description: "SIM, banking, and arrival content tailored to your region.",
+    },
+    {
+      icon: <BookOpen size={18} className="text-amber-300" aria-hidden="true" />,
+      title: "Arrival checklists",
+      description: "Keep track of FRRO registration, SIM KYC, and university tasks.",
+    },
+    {
+      icon: <HeartHandshake size={18} className="text-indigo-200" aria-hidden="true" />,
+      title: "Peer and senior community",
+      description: "Connect with students who share your language and home culture.",
+    },
+  ];
+
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950">
-      {/* ── Left Branding Panel (Desktop Only) ────────────────────────── */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-primary p-12 text-white flex-col justify-between relative overflow-hidden">
-        <div aria-hidden="true" className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div aria-hidden="true" className="absolute -bottom-24 -right-24 w-96 h-96 bg-violet-400/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-2xl font-extrabold text-white mb-2">
-            <Compass size={32} className="text-white" />
-            <span>Campus Compass</span>
-          </Link>
-          <p className="text-indigo-100 text-sm max-w-sm mt-1">
-            Personalized, country-aware support for international students.
-          </p>
-        </div>
-
-        <div className="relative z-10 my-auto py-12 max-w-md">
-          <Badge variant="neutral" className="bg-white/20 text-white border-white/30 mb-6">
-            🚀 Join Campus Compass
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-white leading-tight">
-            Start your journey with confidence.
-          </h1>
-          <p className="text-indigo-100 mb-8">
-            Create your account in seconds. After registration, a brief 5-step onboarding will customize your entire campus experience.
-          </p>
-
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                <Globe2 size={18} className="text-teal-300" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-white">Any Country, Any Background</h2>
-                <p className="text-xs text-indigo-100">Smart tags adapt content specifically for your region.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                <BookOpen size={18} className="text-amber-300" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-white">Actionable Checklists</h2>
-                <p className="text-xs text-indigo-100">Never miss vital deadlines like FRRO, SIM KYC, and banking.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-white/10 shrink-0">
-                <HeartHandshake size={18} className="text-indigo-300" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-white">Welcoming Community</h2>
-                <p className="text-xs text-indigo-100">Meet peers and seniors who share your language and food culture.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 text-xs text-indigo-200">
-          Free and open to all international students · Privacy first.
-        </div>
-      </div>
+      <AuthShowcasePanel
+        variant="student"
+        subtitle="Personalized, country-aware support for international students."
+        heading="Start your campus journey with clarity."
+        description="Create your account, then complete a 4-step onboarding setup to tailor guides, checklists, and buddy suggestions."
+        benefits={registerBenefits}
+        footerText="Free for international students · Privacy first"
+      />
 
       {/* ── Right Form Column ─────────────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
@@ -225,24 +188,25 @@ export default function RegisterPage() {
           {/* Mobile brand header */}
           <div className="lg:hidden text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-primary-600 dark:text-primary-400">
-              <Compass size={28} />
+              <Compass size={26} aria-hidden="true" />
               <span>Campus Compass</span>
             </Link>
-            <p className="text-xs text-slate-500 mt-1">International Student Support Platform</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">International student support platform</p>
           </div>
 
-          <Card className="shadow-lg border-slate-200 dark:border-slate-800">
+          <Card className="bg-white dark:bg-slate-900 depth-2 edge-light border border-slate-200 dark:border-slate-800">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Create an account</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                 Enter your details to get your personalized campus plan.
               </p>
             </div>
 
             {errors.general && (
               <div
+                id="register-general-error"
                 role="alert"
-                className="mb-5 p-3.5 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 text-danger-700 dark:text-danger-300 text-sm flex flex-col gap-2"
+                className="mb-5 p-3.5 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 text-danger-700 dark:text-danger-200 text-sm flex flex-col gap-2"
               >
                 <span>{errors.general}</span>
                 {errors.general.includes("already exists") && (
@@ -250,13 +214,18 @@ export default function RegisterPage() {
                     href={`/login?email=${encodeURIComponent(email)}`}
                     className="font-semibold text-primary-600 dark:text-primary-400 hover:underline text-xs flex items-center gap-1"
                   >
-                    Click here to Log In &rarr;
+                    Click here to Log In
                   </Link>
                 )}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form
+              onSubmit={handleSubmit}
+              aria-describedby={errors.general ? "register-general-error" : undefined}
+              className="space-y-4"
+              noValidate
+            >
               <Input
                 id="register-name"
                 type="text"
@@ -321,14 +290,14 @@ export default function RegisterPage() {
                   <div className="mt-2 space-y-1.5">
                     <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-300 ${
+                        className={`h-full w-full origin-left transition-transform duration-base ease-out-custom ${
                           strengthPercent === 100
                             ? "bg-success-500"
                             : strengthPercent >= 60
                             ? "bg-amber-500"
                             : "bg-danger-500"
                         }`}
-                        style={{ width: `${strengthPercent}%` }}
+                        style={{ transform: `scaleX(${strengthPercent / 100})` }}
                       />
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">

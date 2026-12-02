@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import DataTable from "@/components/modules/admin/shared/DataTable";
-import FilterBar from "@/components/modules/admin/shared/FilterBar";
 import ChecklistModal from "@/components/modules/admin/checklist/ChecklistModal";
 import ConfirmDialog from "@/components/modules/admin/shared/ConfirmDialog";
 import Button from "@/components/ui/Button";
@@ -12,7 +11,6 @@ import { Plus, Edit3, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 export default function AdminChecklistPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -37,22 +35,17 @@ export default function AdminChecklistPage() {
     loadItems();
   }, []);
 
-  const filteredItems = items.filter((item) => {
-    if (category !== "all" && item.category !== category) return false;
-    return true;
-  });
-
   const handleMove = async (index, direction) => {
     const targetIdx = direction === "up" ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= filteredItems.length) return;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
 
-    const newFiltered = [...filteredItems];
-    const temp = newFiltered[index];
-    newFiltered[index] = newFiltered[targetIdx];
-    newFiltered[targetIdx] = temp;
+    const newItems = [...items];
+    const temp = newItems[index];
+    newItems[index] = newItems[targetIdx];
+    newItems[targetIdx] = temp;
 
     // Send new orderedIds to reorder API
-    const orderedIds = newFiltered.map((it) => it._id);
+    const orderedIds = newItems.map((it) => it._id);
     try {
       const res = await fetch("/api/admin/checklist/reorder", {
         method: "POST",
@@ -90,7 +83,7 @@ export default function AdminChecklistPage() {
       header: "Order",
       className: "w-20",
       cell: (row) => {
-        const idx = filteredItems.findIndex((it) => it._id === row._id);
+        const idx = items.findIndex((it) => it._id === row._id);
         return (
           <div className="flex items-center gap-1">
             <span className="text-xs font-mono font-bold text-slate-500 w-5">
@@ -108,7 +101,7 @@ export default function AdminChecklistPage() {
               </button>
               <button
                 type="button"
-                disabled={idx === filteredItems.length - 1}
+                disabled={idx === items.length - 1}
                 onClick={() => handleMove(idx, "down")}
                 className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-0.5"
                 title="Move down"
@@ -126,11 +119,6 @@ export default function AdminChecklistPage() {
         <div className="space-y-0.5 py-1">
           <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <span>{row.title}</span>
-            {row.isEssential && (
-              <Badge variant="warning" className="text-[10px] font-bold">
-                Essential
-              </Badge>
-            )}
           </div>
           {row.description && (
             <p className="text-xs text-slate-500 line-clamp-1 max-w-md">
@@ -141,21 +129,13 @@ export default function AdminChecklistPage() {
       ),
     },
     {
-      header: "Category",
-      cell: (row) => (
-        <Badge variant="info" className="text-xs uppercase">
-          {row.category?.replace("_", " ")}
-        </Badge>
-      ),
-    },
-    {
-      header: "Applicable Regions",
+      header: "Region",
       cell: (row) => (
         <div className="flex flex-wrap gap-1 max-w-[150px]">
-          {(!row.applicableRegions || row.applicableRegions.length === 0) ? (
+          {(!row.region || row.region.length === 0) ? (
             <span className="text-xs text-slate-400">ALL</span>
           ) : (
-            row.applicableRegions.map((r) => (
+            row.region.map((r) => (
               <Badge key={r} variant="neutral" className="text-[10px]">
                 {r}
               </Badge>
@@ -220,28 +200,10 @@ export default function AdminChecklistPage() {
         </Button>
       </div>
 
-      <FilterBar
-        filters={[
-          {
-            id: "category",
-            value: category,
-            onChange: setCategory,
-            options: [
-              { label: "All Categories", value: "all" },
-              { label: "Before Arrival", value: "before_arrival" },
-              { label: "First Week", value: "first_week" },
-              { label: "First Month", value: "first_month" },
-              { label: "Academics", value: "academics" },
-            ],
-          },
-        ]}
-        onClear={() => setCategory("all")}
-      />
-
       <DataTable
         columns={columns}
-        data={filteredItems}
-        emptyMessage="No checklist items found for this category"
+        data={items}
+        emptyMessage="No checklist items found"
       />
 
       <ChecklistModal

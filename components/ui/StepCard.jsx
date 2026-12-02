@@ -1,18 +1,16 @@
+"use client";
 // components/ui/StepCard.jsx
-// Used in Guides module to show individual steps with completion tracking.
+// Used in Guides module to show individual steps with DrawCheckbox completion tracking.
 
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { MOTION_CONFIG } from "@/lib/motion/config";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, Circle, Loader2 } from "lucide-react";
+import DrawCheckbox from "@/components/ui/DrawCheckbox";
 
 /**
- * StepCard – numbered step with accessible checkbox, title, description, done state.
- *
- * @param {number} stepNumber   Display number (1, 2, 3…)
- * @param {string} title
- * @param {string} description
- * @param {boolean} done        Whether the step is marked complete
- * @param {boolean} disabled    Whether checkbox interaction is disabled (e.g. while saving)
- * @param {Function} onToggle   Called when checkbox is clicked
+ * StepCard – numbered step with DrawCheckbox, title, expandable description, done state.
  */
 export default function StepCard({
   stepNumber,
@@ -23,80 +21,99 @@ export default function StepCard({
   onToggle,
   className,
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const hasLongDescription = Boolean(description && description.length > 140);
+
   return (
     <div
       className={cn(
-        "flex items-start gap-4 p-5 rounded-2xl border transition-all duration-200",
+        "flex items-start gap-4 p-5 rounded-2xl border transition-colors duration-fast",
         done
           ? "bg-success-50/60 border-success-200 dark:bg-success-950/20 dark:border-success-800/60"
           : "bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700",
         className
       )}
     >
-      {/* Step number badge */}
       <div
         className={cn(
-          "flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold mt-0.5",
+          "flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold mt-0.5 tabular-nums",
           done
-            ? "bg-success-500 text-white shadow-sm"
-            : "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"
+            ? "bg-success-600 text-white"
+            : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
         )}
         aria-hidden="true"
       >
-        {done ? <span className="text-xs">✓</span> : stepNumber}
+        {stepNumber}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <h4
           className={cn(
             "text-sm font-semibold mb-1 leading-snug",
             done
-              ? "line-through text-slate-400 dark:text-slate-500"
-              : "text-slate-800 dark:text-slate-100"
+              ? "line-through text-slate-600 dark:text-slate-400"
+              : "text-slate-900 dark:text-slate-100"
           )}
         >
           {title}
         </h4>
-        {description && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            {description}
-          </p>
-        )}
+
+        {description &&
+          (hasLongDescription ? (
+            <div>
+              <AnimatePresence initial={false} mode="wait">
+                <motion.p
+                  key={expanded ? "full" : "short"}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.01 : MOTION_CONFIG.durations.fast / 1000,
+                    ease: MOTION_CONFIG.easings.easeOut,
+                  }}
+                  className={cn(
+                    "text-xs text-slate-600 dark:text-slate-300 leading-relaxed",
+                    !expanded && "line-clamp-2"
+                  )}
+                >
+                  {description}
+                </motion.p>
+              </AnimatePresence>
+
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                aria-expanded={expanded}
+                className="mt-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded min-h-[28px]"
+              >
+                {expanded ? (
+                  <>Show less <ChevronUp size={12} aria-hidden="true" /></>
+                ) : (
+                  <>Show more <ChevronDown size={12} aria-hidden="true" /></>
+                )}
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {description}
+            </p>
+          ))}
       </div>
 
-      {/* Checkbox toggle – minimum 44px touch target */}
       {onToggle && (
-        <button
-          onClick={onToggle}
-          disabled={disabled}
-          aria-label={
-            done
-              ? `Mark step ${stepNumber} as incomplete`
-              : `Mark step ${stepNumber} as complete`
-          }
-          className={cn(
-            "flex-shrink-0 min-w-[44px] min-h-[44px] -mr-2 -my-2 flex items-center justify-center rounded-xl",
-            "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
-            disabled && "opacity-60 cursor-not-allowed"
-          )}
-        >
-          {disabled ? (
-            <Loader2 size={22} className="animate-spin text-slate-400" aria-hidden="true" />
-          ) : done ? (
-            <CheckCircle2
-              size={22}
-              className="text-success-500 dark:text-success-400"
-              aria-hidden="true"
-            />
-          ) : (
-            <Circle
-              size={22}
-              className="text-slate-300 dark:text-slate-600 hover:text-primary-500 transition-colors"
-              aria-hidden="true"
-            />
-          )}
-        </button>
+        <div className="flex items-center pt-1 shrink-0">
+          <DrawCheckbox
+            checked={done}
+            disabled={disabled}
+            onToggle={onToggle}
+            ariaLabel={
+              done
+                ? `Mark step ${stepNumber} as incomplete`
+                : `Mark step ${stepNumber} as complete`
+            }
+          />
+        </div>
       )}
     </div>
   );

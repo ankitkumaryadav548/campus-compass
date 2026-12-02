@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Search, ChevronDown, X, Globe, MessageSquare } from "lucide-react";
+import { Search, ChevronDown, X, Globe, MessageSquare, Check } from "lucide-react";
 import { countries, languageOptions } from "@/lib/countries";
 import Badge from "@/components/ui/Badge";
 
 export default function StepOrigin({ formData, onChange, errors }) {
   const [countryQuery, setCountryQuery] = useState(formData.country || "");
   const [isCountryOpen, setIsCountryOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
   const countryDropdownRef = useRef(null);
+  const languageDropdownRef = useRef(null);
   const searchInputRef = useRef(null);
 
   const filteredCountries = countries.filter((c) =>
@@ -24,6 +26,12 @@ export default function StepOrigin({ formData, onChange, errors }) {
         !countryDropdownRef.current.contains(event.target)
       ) {
         setIsCountryOpen(false);
+      }
+      if (
+        languageDropdownRef.current &&
+        !languageDropdownRef.current.contains(event.target)
+      ) {
+        setIsLanguageOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -155,7 +163,7 @@ export default function StepOrigin({ formData, onChange, errors }) {
           <ul
             id="country-options-list"
             role="listbox"
-            className="absolute z-30 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-sm"
+            className="glass-panel absolute z-30 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl py-1 text-sm"
           >
             {filteredCountries.length > 0 ? (
               filteredCountries.map((c, idx) => (
@@ -166,16 +174,16 @@ export default function StepOrigin({ formData, onChange, errors }) {
                   onClick={() => selectCountry(c)}
                   className={`px-4 py-2.5 cursor-pointer flex items-center justify-between transition-colors min-h-[44px] ${
                     idx === highlightedIndex
-                      ? "bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 font-medium"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      ? "bg-primary-50/90 dark:bg-primary-900/40 text-primary-700 dark:text-primary-200 font-medium"
+                      : "text-slate-900 dark:text-slate-50 hover:bg-slate-100/70 dark:hover:bg-slate-800/70"
                   }`}
                 >
                   <span>{c.name}</span>
-                  <span className="text-xs text-slate-400">{c.regionGroup}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-300">{c.regionGroup}</span>
                 </li>
               ))
             ) : (
-              <li className="px-4 py-3 text-xs text-slate-500 text-center">
+              <li className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 text-center">
                 No matching country found.
               </li>
             )}
@@ -183,13 +191,16 @@ export default function StepOrigin({ formData, onChange, errors }) {
         )}
       </div>
 
-      <div className="space-y-3 pt-2">
+      <div className="space-y-3 pt-2 relative" ref={languageDropdownRef}>
         <div className="flex items-center justify-between">
-          <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <MessageSquare size={16} className="text-primary-600" />
+          <label
+            htmlFor="language-dropdown-btn"
+            className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
+          >
+            <MessageSquare size={16} className="text-primary-600" aria-hidden="true" />
             Languages you speak
           </label>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-600 dark:text-slate-300">
             {formData.languages?.length || 0}/5 selected
           </span>
         </div>
@@ -209,7 +220,7 @@ export default function StepOrigin({ formData, onChange, errors }) {
                   aria-label={`Remove ${lang}`}
                   className="hover:bg-primary-200 dark:hover:bg-primary-800 rounded-full p-0.5"
                 >
-                  <X size={12} />
+                  <X size={12} aria-hidden="true" />
                 </button>
               </Badge>
             ))}
@@ -222,25 +233,58 @@ export default function StepOrigin({ formData, onChange, errors }) {
           </p>
         )}
 
-        <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-1">
-          {languageOptions.map((lang) => {
-            const isSelected = formData.languages?.includes(lang);
-            return (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => toggleLanguage(lang)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 min-h-[38px] ${
-                  isSelected
-                    ? "bg-primary-600 text-white border-primary-600 shadow-sm"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-primary-400"
-                }`}
-              >
-                {lang}
-              </button>
-            );
-          })}
-        </div>
+        <button
+          id="language-dropdown-btn"
+          type="button"
+          onClick={() => setIsLanguageOpen((prev) => !prev)}
+          aria-expanded={isLanguageOpen}
+          aria-controls="language-options-list"
+          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-primary-500 transition-colors min-h-[44px]"
+        >
+          <span className="text-slate-700 dark:text-slate-200">
+            {formData.languages?.length
+              ? `Add or change languages (${formData.languages.length}/5)`
+              : "Select languages you speak"}
+          </span>
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className={`text-slate-500 transition-transform duration-fast ${isLanguageOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {isLanguageOpen && (
+          <ul
+            id="language-options-list"
+            role="listbox"
+            aria-multiselectable="true"
+            className="glass-panel absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl py-1 text-sm"
+          >
+            {languageOptions.map((lang) => {
+              const isSelected = formData.languages?.includes(lang);
+              const atMax = !isSelected && (formData.languages?.length || 0) >= 5;
+              return (
+                <li key={lang} role="option" aria-selected={Boolean(isSelected)}>
+                  <button
+                    type="button"
+                    disabled={atMax}
+                    onClick={() => toggleLanguage(lang)}
+                    className={`w-full px-4 py-2.5 text-left flex items-center justify-between min-h-[44px] transition-colors ${
+                      isSelected
+                        ? "bg-primary-50/90 dark:bg-primary-900/40 text-primary-700 dark:text-primary-200 font-medium"
+                        : atMax
+                        ? "text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                        : "text-slate-900 dark:text-slate-50 hover:bg-slate-100/70 dark:hover:bg-slate-800/70"
+                    }`}
+                  >
+                    <span>{lang}</span>
+                    {isSelected && <Check size={16} aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );

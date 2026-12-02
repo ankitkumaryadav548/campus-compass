@@ -9,7 +9,7 @@ export default function StarterChips({ questions = [], onSelectQuestion }) {
   return (
     <div className="w-full max-w-xl mx-auto mt-6">
       <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-primary-500" />
+        <Sparkles className="w-3.5 h-3.5 text-sky-500" aria-hidden="true" />
         Frequently asked questions
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -18,12 +18,12 @@ export default function StarterChips({ questions = [], onSelectQuestion }) {
             key={idx}
             type="button"
             onClick={() => onSelectQuestion(question)}
-            className="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary-400 dark:hover:border-primary-600 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm transition-all shadow-sm hover:shadow active:scale-[0.99] flex flex-col justify-between"
+            className="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 depth-1 edge-light hover-lift hover:border-sky-400 dark:hover:border-sky-600 text-slate-700 dark:text-slate-300 text-sm transition-colors flex flex-col justify-between"
           >
             <span className="font-medium text-slate-900 dark:text-slate-100">
               {question}
             </span>
-            <span className="mt-2 text-[11px] text-primary-600 dark:text-primary-400 font-medium flex items-center gap-1">
+            <span className="mt-2 text-[11px] text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1">
               Ask this &rarr;
             </span>
           </button>

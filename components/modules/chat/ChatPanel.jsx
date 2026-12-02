@@ -5,12 +5,15 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageSquare, RefreshCw, AlertCircle, X, Bot } from "lucide-react";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 import StarterChips from "./StarterChips";
 
 export default function ChatPanel({ firstName = "Student", starterQuestions = [] }) {
+  const prefersReducedMotion = useReducedMotion();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -231,18 +234,26 @@ export default function ChatPanel({ firstName = "Student", starterQuestions = []
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-9.5rem)] min-h-[580px] max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
-      {/* Top Header */}
-      <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-950/80 border border-primary-200 dark:border-primary-800/80 text-primary-700 dark:text-primary-300 flex items-center justify-center shadow-xs">
-            <Bot className="w-5 h-5" />
+    <div className="relative flex flex-col h-[calc(100dvh-10rem)] min-h-[420px] sm:min-h-[540px] max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
+      {/* Thin sky module top accent stripe */}
+      <div
+        className={`absolute inset-x-4 top-0 h-1 rounded-b-full z-20 ${MODULE_ACCENTS.chat.topEdge}`}
+        aria-hidden="true"
+      />
+
+      {/* Solid Top Header (no blur so only input bar + app bar use glass) */}
+      <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-9 h-9 rounded-xl border border-sky-200 dark:border-sky-800/80 flex items-center justify-center shadow-xs shrink-0 ${MODULE_ACCENTS.chat.iconBg} ${MODULE_ACCENTS.chat.iconText}`}
+          >
+            <Bot className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div>
-            <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
               Campus Compass Assistant
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               Verified campus guides, arrival steps, and student checklist
             </p>
           </div>
@@ -251,10 +262,10 @@ export default function ChatPanel({ firstName = "Student", starterQuestions = []
         <button
           type="button"
           onClick={handleNewChat}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors shadow-xs active:scale-95"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors shadow-xs active:scale-95 shrink-0"
           title="Clear current messages and start fresh"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>New chat</span>
         </button>
       </div>
@@ -282,33 +293,52 @@ export default function ChatPanel({ firstName = "Student", starterQuestions = []
       )}
 
       {/* Main Conversation Area */}
-      {messages.length === 0 ? (
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center">
-          <div className="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-950/80 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-300 flex items-center justify-center mb-3.5 shadow-sm">
-            <MessageSquare className="w-7 h-7" />
-          </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {messages.length === 0 ? (
+          <motion.div
+            key="chat-welcome"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+            className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center"
+          >
+            <div
+              className={`w-14 h-14 rounded-2xl border border-sky-200 dark:border-sky-800 flex items-center justify-center mb-3.5 shadow-sm ${MODULE_ACCENTS.chat.iconBg} ${MODULE_ACCENTS.chat.iconText}`}
+            >
+              <MessageSquare className="w-7 h-7" aria-hidden="true" />
+            </div>
 
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            Welcome, {firstName}!
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-md">
-            I can help you navigate local SIM cards, bank accounts, arrival documents,
-            and your pending checklist tasks.
-          </p>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              Welcome, {firstName}!
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-md">
+              I can help you navigate local SIM cards, bank accounts, arrival documents,
+              and your pending checklist tasks.
+            </p>
 
-          <StarterChips
-            questions={starterQuestions}
-            onSelectQuestion={(q) => sendMessage(q)}
-          />
-        </div>
-      ) : (
-        <MessageList
-          messages={messages}
-          isThinking={isThinking}
-          error={error}
-          onRetry={error ? handleRetry : null}
-        />
-      )}
+            <StarterChips
+              questions={starterQuestions}
+              onSelectQuestion={(q) => sendMessage(q)}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="chat-history"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+            className="flex-1 min-h-0 flex flex-col"
+          >
+            <MessageList
+              messages={messages}
+              isThinking={isThinking}
+              error={error}
+              onRetry={error ? handleRetry : null}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Chat Input */}
       <ChatInput

@@ -2,6 +2,7 @@
 // components/modules/community/chat/ChatListItem.jsx
 // List row for connections showing online status, last message preview, ticks, timestamp, and unread badge.
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { listTimeLabel } from "@/lib/chatDates";
@@ -27,6 +28,19 @@ export default function ChatListItem({
   const hasUnread = unreadCount > 0;
   const isOnline = Boolean(partner?.online);
 
+  const prevUnreadRef = useRef(unreadCount);
+  const [popUnread, setPopUnread] = useState(false);
+
+  useEffect(() => {
+    if (unreadCount > prevUnreadRef.current) {
+      setPopUnread(true);
+      const timer = setTimeout(() => setPopUnread(false), 380);
+      prevUnreadRef.current = unreadCount;
+      return () => clearTimeout(timer);
+    }
+    prevUnreadRef.current = unreadCount;
+  }, [unreadCount]);
+
   const lastMsg = match.lastMessage;
   const lastTime = lastMsg?.createdAt ? listTimeLabel(lastMsg.createdAt) : "";
   const isMine = lastMsg ? (lastMsg.isMine ?? (lastMsg.senderId === currentUserId)) : false;
@@ -41,14 +55,14 @@ export default function ChatListItem({
           : "hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent"
       )}
     >
-      {/* Avatar with small green online dot */}
+      {/* Avatar with solid online dot and slow soft CSS pulse */}
       <div className="relative shrink-0">
         <div className="w-11 h-11 rounded-full bg-gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-xs">
           {getInitials(partnerName)}
         </div>
         {isOnline && (
           <span
-            className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+            className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 online-dot-pulse"
             title="Online"
             aria-label="Online"
           />
@@ -97,7 +111,12 @@ export default function ChatListItem({
           )}
 
           {hasUnread && (
-            <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">
+            <span
+              className={cn(
+                "shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center",
+                popUnread && "animate-pop"
+              )}
+            >
               {unreadCount}
             </span>
           )}

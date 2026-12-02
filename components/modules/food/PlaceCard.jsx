@@ -7,11 +7,13 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import DietBadge from "./DietBadge";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import { directionsUrl } from "@/lib/geo";
 
 export default function PlaceCard({
   place,
   origin,
+  searchKey = "",
   isSelected,
   onSelect,
   onOpenDetails,
@@ -20,12 +22,15 @@ export default function PlaceCard({
 
   return (
     <Card
+      hover
+      gradientBorder
+      accentClass={MODULE_ACCENTS.food.topEdge}
+      padding="p-4"
       onClick={onSelect}
       className={cn(
-        "p-4 transition-all duration-200 cursor-pointer border flex flex-col justify-between",
-        isSelected
-          ? "border-primary-500 ring-2 ring-primary-500/20 bg-primary-50/20 dark:bg-primary-950/20 shadow-md"
-          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm"
+        "cursor-pointer flex flex-col justify-between transition-colors duration-150",
+        isSelected &&
+          "border-amber-500/80 ring-2 ring-amber-500/20 bg-amber-50/20 dark:bg-amber-950/15"
       )}
     >
       <div>
@@ -72,7 +77,12 @@ export default function PlaceCard({
 
         {/* Badges: Diet + Cuisines */}
         <div className="flex flex-wrap items-center gap-1.5 mb-3">
-          <DietBadge diet={place.diet} kind={place.kind} />
+          <DietBadge
+            diet={place.diet}
+            kind={place.kind}
+            placeKey={place.placeKey}
+            searchKey={searchKey}
+          />
 
           {place.cuisines?.slice(0, 3).map((cuisine) => (
             <Badge

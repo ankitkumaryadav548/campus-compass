@@ -12,11 +12,11 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 font-bold text-lg text-primary-600 dark:text-primary-400 mb-2">
+            <div className="flex items-center gap-2 font-bold text-lg text-primary-700 dark:text-primary-300 mb-2">
               <Compass size={22} aria-hidden="true" />
               <span>Campus Compass</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+            <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xs">
               Personalized support for international students — SIM, banking,
               food, documentation and community in one place.
             </p>
@@ -34,7 +34,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-slate-500 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors"
+                className="text-slate-600 hover:text-primary-700 dark:text-slate-300 dark:hover:text-primary-300 transition-colors"
               >
                 {link.label}
               </Link>
@@ -43,13 +43,13 @@ export default function Footer() {
         </div>
 
         {/* Disclaimer + copyright */}
-        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500 space-y-1">
+        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-1">
           <p>
-            ⚠️ All guides and information on this platform are for reference only.
-            Rules, requirements and providers change frequently. Always confirm
-            with the official provider or your university&apos;s international office.
+            Information on this platform is general guidance only. Rules,
+            requirements and providers change frequently — always confirm with
+            the official provider or your university&apos;s international office.
           </p>
-          <p>© {new Date().getFullYear()} Campus Compass — College Project · Sample data only.</p>
+          <p>© {new Date().getFullYear()} Campus Compass</p>
         </div>
       </div>
     </footer>

@@ -6,6 +6,7 @@
 // first message banner, and Block & Report safety workflows.
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronDown,
   ShieldAlert,
@@ -21,6 +22,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { groupByDay } from "@/lib/chatDates";
+import { getNewMessageIds } from "@/lib/chat/getNewMessageIds";
 
 function generateClientId() {
   return `client_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
@@ -38,8 +40,43 @@ export default function ChatWindow({
   blockedBy = null,
 }) {
   const toast = useToast();
+  const prefersReducedMotion = useReducedMotion();
 
   const [messages, setMessages] = useState(initialMessages);
+  const [seenState, setSeenState] = useState(() => ({
+    prevList: initialMessages,
+    freshIds: new Set(getNewMessageIds([], initialMessages, true)),
+  }));
+  const [mobileViewportHeight, setMobileViewportHeight] = useState(null);
+
+  if (seenState.prevList !== messages) {
+    const added = getNewMessageIds(seenState.prevList, messages, false);
+    setSeenState({
+      prevList: messages,
+      freshIds: new Set(added),
+    });
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const syncViewport = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileViewportHeight(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      const isKeyboardOpen = window.innerHeight - vv.height > 120;
+      const chromeReserve = isKeyboardOpen ? 80 : 148;
+      setMobileViewportHeight(Math.max(260, Math.round(vv.height - chromeReserve)));
+    };
+    syncViewport();
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.addEventListener("resize", syncViewport);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+    };
+  }, []);
   const [partnerPresence, setPartnerPresence] = useState(
     initialPartnerPresence || {
       online: Boolean(partner?.online),
@@ -459,7 +496,10 @@ export default function ChatWindow({
   const isBlocker = isBlocked && chatBlockedBy === currentUserId;
 
   return (
-    <div className="flex flex-col h-[82vh] min-h-[520px] max-h-[820px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden relative">
+    <div
+      style={mobileViewportHeight ? { height: `${mobileViewportHeight}px` } : undefined}
+      className="flex flex-col h-[calc(100dvh-10rem)] lg:h-[82vh] lg:min-h-[520px] lg:max-h-[820px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden relative"
+    >
       {/* Accessible live region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
@@ -477,11 +517,11 @@ export default function ChatWindow({
         onUnblock={handleUnblock}
       />
 
-      {/* Scrollable Conversation History Area */}
+      {/* Solid Scrollable Conversation History Area */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-4 bg-slate-50/50 dark:bg-slate-950/30"
+        className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-4 bg-slate-50 dark:bg-slate-950"
       >
         {/* Load older messages button if available */}
         {hasMore && (
@@ -535,7 +575,11 @@ export default function ChatWindow({
                   const isFirstUnread = Boolean(
                     firstUnreadId && (messageId === firstUnreadId || msg.id === firstUnreadId)
                   );
-                  const messageKey = messageId || msg.clientId;
+                  const messageKey = msg.clientId || messageId;
+                  const isNewlyArrived = Boolean(
+                    (messageId && seenState.freshIds.has(messageId)) ||
+                      (msg.clientId && seenState.freshIds.has(msg.clientId))
+                  );
 
                   return (
                     <div key={messageKey}>
@@ -556,6 +600,7 @@ export default function ChatWindow({
                         isMine={isMine}
                         isFirstInGroup={isFirstInGroup}
                         isLastInGroup={isLastInGroup}
+                        isNewlyArrived={isNewlyArrived}
                         onRetry={handleRetry}
                       />
                     </div>
@@ -566,22 +611,28 @@ export default function ChatWindow({
         )}
       </div>
 
-      {/* Floating Scroll to Bottom button with unread count */}
-      {showScrollBottom && (
-        <button
-          type="button"
-          onClick={() => scrollToBottom(true)}
-          className="absolute bottom-20 right-5 p-2 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center justify-center min-h-[44px] min-w-[44px] z-10"
-          aria-label="Scroll to latest messages"
-        >
-          <ChevronDown size={18} />
-          {unseenCountWhileScrolledUp > 0 && (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow-xs">
-              {unseenCountWhileScrolledUp}
-            </span>
-          )}
-        </button>
-      )}
+      {/* Floating Scroll to Bottom button with smooth opacity */}
+      <AnimatePresence>
+        {showScrollBottom && (
+          <motion.button
+            type="button"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+            onClick={() => scrollToBottom(true)}
+            className="absolute bottom-20 right-5 p-2 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center justify-center min-h-[44px] min-w-[44px] z-10"
+            aria-label="Scroll to latest messages"
+          >
+            <ChevronDown size={18} />
+            {unseenCountWhileScrolledUp > 0 && (
+              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow-xs">
+                {unseenCountWhileScrolledUp}
+              </span>
+            )}
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Area: Message Input OR Inactive Bar OR Blocked Bar */}
       {partner?.isActive === false ? (

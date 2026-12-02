@@ -1,50 +1,27 @@
 "use client";
 // components/modules/community/chat/MessageTicks.jsx
 // WhatsApp-style message delivery status indicators.
-// pending -> Clock, sent -> grey CheckCheck, read -> emerald CheckCheck, failed -> AlertCircle with retry.
+// pending -> Clock, sent -> grey double ticks, read -> emerald double ticks (pop on 2nd tick), failed -> steady AlertCircle.
 
-import { Clock, CheckCheck, AlertCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Clock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function MessageTicks({ status, onRetry, className }) {
-  if (status === "pending") {
-    return (
-      <span
-        role="status"
-        aria-label="Sending"
-        className={cn("inline-flex items-center text-slate-400/90 dark:text-slate-400", className)}
-        title="Sending..."
-      >
-        <Clock size={12} aria-hidden="true" />
-      </span>
-    );
-  }
+  const prefersReducedMotion = useReducedMotion();
+  const prevStatusRef = useRef(status);
+  const [popSecondTick, setPopSecondTick] = useState(false);
 
-  if (status === "sent") {
-    return (
-      <span
-        role="status"
-        aria-label="Sent"
-        className={cn("inline-flex items-center text-slate-400/90 dark:text-slate-400", className)}
-        title="Sent"
-      >
-        <CheckCheck size={14} aria-hidden="true" />
-      </span>
-    );
-  }
-
-  if (status === "read") {
-    return (
-      <span
-        role="status"
-        aria-label="Read"
-        className={cn("inline-flex items-center text-emerald-400 dark:text-emerald-400 font-bold", className)}
-        title="Read"
-      >
-        <CheckCheck size={14} aria-hidden="true" strokeWidth={2.5} />
-      </span>
-    );
-  }
+  useEffect(() => {
+    if (status === "read" && prevStatusRef.current !== "read" && !prefersReducedMotion) {
+      setPopSecondTick(true);
+      const timer = setTimeout(() => setPopSecondTick(false), 320);
+      prevStatusRef.current = status;
+      return () => clearTimeout(timer);
+    }
+    prevStatusRef.current = status;
+  }, [status, prefersReducedMotion]);
 
   if (status === "failed") {
     return (
@@ -67,5 +44,68 @@ export default function MessageTicks({ status, onRetry, className }) {
     );
   }
 
-  return null;
+  if (status !== "pending" && status !== "sent" && status !== "read") {
+    return null;
+  }
+
+  const isPending = status === "pending";
+  const isRead = status === "read";
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {isPending ? (
+        <motion.span
+          key="pending"
+          role="status"
+          aria-label="Sending"
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.88 }}
+          transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+          className={cn("inline-flex items-center text-slate-400/90 dark:text-slate-400", className)}
+          title="Sending..."
+        >
+          <Clock size={12} aria-hidden="true" />
+        </motion.span>
+      ) : (
+        <motion.span
+          key="ticks"
+          role="status"
+          aria-label={isRead ? "Read" : "Sent"}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: prefersReducedMotion ? 0.01 : 0.16 }}
+          className={cn(
+            "inline-flex items-center transition-colors duration-200",
+            isRead
+              ? "text-emerald-500 dark:text-emerald-400 font-bold"
+              : "text-slate-400/90 dark:text-slate-400",
+            className
+          )}
+          title={isRead ? "Read" : "Sent"}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={isRead ? 2.5 : 2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="lucide lucide-check-check"
+          >
+            <path d="M18 6 7 17l-5-5" />
+            <motion.path
+              d="m22 10-7.5 7.5L13 16"
+              style={{ transformOrigin: "17px 14px" }}
+              animate={popSecondTick ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
+            />
+          </svg>
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
 }

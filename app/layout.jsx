@@ -6,6 +6,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import AuthProvider from "@/components/layout/AuthProvider";
 import { ToastProvider } from "@/components/ui/Toast";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import GlobalCursorTrail from "@/components/motion/GlobalCursorTrail";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
@@ -60,10 +62,13 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <ThemeProvider>
             <ToastProvider>
-              <Navbar />
-              {/* pt-16 = navbar height offset */}
-              <main className="flex-1 pt-16">{children}</main>
-              <Footer />
+              <MotionProvider>
+                <GlobalCursorTrail />
+                <Navbar />
+                {/* pt-16 = navbar height offset */}
+                <main className="flex-1 pt-16">{children}</main>
+                <Footer />
+              </MotionProvider>
             </ToastProvider>
           </ThemeProvider>
         </AuthProvider>

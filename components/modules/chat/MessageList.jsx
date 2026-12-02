@@ -4,7 +4,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Bot, RotateCcw, AlertTriangle } from "lucide-react";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import UserMessage from "./UserMessage";
 import AssistantMessage from "./AssistantMessage";
 
@@ -14,6 +16,7 @@ export default function MessageList({
   error = null,
   onRetry,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef(null);
   const isNearBottomRef = useRef(true);
 
@@ -51,15 +54,29 @@ export default function MessageList({
 
       {isThinking && (
         <div className="flex items-start gap-3 mb-4" aria-label="Assistant is thinking">
-          <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950/60 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 flex items-center justify-center shadow-xs">
-            <Bot className="w-4 h-4" />
+          <div
+            className={`w-8 h-8 rounded-full border border-sky-200 dark:border-sky-800 flex items-center justify-center shadow-xs ${MODULE_ACCENTS.chat.iconBg} ${MODULE_ACCENTS.chat.iconText}`}
+          >
+            <Bot className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center gap-1.5 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-primary-600 dark:bg-primary-400 animate-bounce" />
-            <span className="w-2 h-2 rounded-full bg-primary-600 dark:bg-primary-400 animate-bounce [animation-delay:0.15s]" />
-            <span className="w-2 h-2 rounded-full bg-primary-600 dark:bg-primary-400 animate-bounce [animation-delay:0.3s]" />
+            <span
+              className={`w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400 ${
+                prefersReducedMotion ? "opacity-80" : "animate-bounce"
+              }`}
+            />
+            <span
+              className={`w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400 ${
+                prefersReducedMotion ? "opacity-60" : "animate-bounce [animation-delay:0.15s]"
+              }`}
+            />
+            <span
+              className={`w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400 ${
+                prefersReducedMotion ? "opacity-40" : "animate-bounce [animation-delay:0.3s]"
+              }`}
+            />
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400 ml-1.5">
-              Finding answer…
+              Finding your answer…
             </span>
           </div>
         </div>

@@ -6,8 +6,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { formatRelativeTime } from "@/lib/notificationText";
 import { cn } from "@/lib/utils";
+import { MODULE_ACCENTS } from "@/lib/ui/moduleAccents";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -118,6 +120,7 @@ function ReportModal({ open, isOpen, onClose, matchId, personName, onReported })
 }
 
 export default function InvitationsTab({ initialData, currentUserId, onChanged }) {
+  const prefersReducedMotion = useReducedMotion();
   const toast = useToast();
   const router = useRouter();
 
@@ -142,6 +145,7 @@ export default function InvitationsTab({ initialData, currentUserId, onChanged }
       if (!res.ok) throw new Error(data.error || "Could not update invitation.");
 
       if (action === "accept") {
+        setReceived((prev) => prev.filter((i) => i._id !== matchId));
         toast({ message: "Chat started! You can now message each other.", type: "success" });
         router.push(`/community/chat/${data.matchId || matchId}`);
       } else if (action === "decline") {
@@ -185,16 +189,28 @@ export default function InvitationsTab({ initialData, currentUserId, onChanged }
             description="When another student invites you to chat, their invitation will appear here."
           />
         ) : (
-          <Card className="divide-y divide-slate-100 dark:divide-slate-800 overflow-visible">
-            {received.map((inv) => {
-              const name =
-                inv.requester?.name?.replace(/^\[SAMPLE\]\s*/i, "").replace(" (Sample)", "") ||
-                "Someone";
-              const isActing = actingId?.startsWith(inv._id);
-              const isMenuOpen = openMenuId === inv._id;
+          <Card
+            gradientBorder
+            accentClass={MODULE_ACCENTS.community.topEdge}
+            padding="p-0"
+            className="divide-y divide-slate-100 dark:divide-slate-800 overflow-visible"
+          >
+            <AnimatePresence initial={false}>
+              {received.map((inv) => {
+                const name =
+                  inv.requester?.name?.replace(/^\[SAMPLE\]\s*/i, "").replace(" (Sample)", "") ||
+                  "Someone";
+                const isActing = actingId?.startsWith(inv._id);
+                const isMenuOpen = openMenuId === inv._id;
 
-              return (
-                <div key={inv._id} className="p-4 space-y-3">
+                return (
+                  <motion.div
+                    key={inv._id}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16, scaleY: 0.92 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.16, ease: "easeOut" }}
+                    style={{ transformOrigin: "top center" }}
+                    className="p-4 space-y-3"
+                  >
                   <div className="flex items-start gap-3">
                     <PersonAvatar name={name} />
                     <div className="flex-1 min-w-0">
@@ -279,9 +295,10 @@ export default function InvitationsTab({ initialData, currentUserId, onChanged }
                       )}
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </Card>
         )}
       </div>
@@ -306,71 +323,84 @@ export default function InvitationsTab({ initialData, currentUserId, onChanged }
             description="When you invite other students from People, your sent invitations will be listed here."
           />
         ) : (
-          <Card className="divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
-            {sent.map((inv) => {
-              const name =
-                inv.recipient?.name?.replace(/^\[SAMPLE\]\s*/i, "").replace(" (Sample)", "") ||
-                "Someone";
-              const isPending = inv.status === "pending";
-              const isActing = actingId === inv._id + "cancel";
+          <Card
+            gradientBorder
+            accentClass={MODULE_ACCENTS.community.topEdge}
+            padding="p-0"
+            className="divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden"
+          >
+            <AnimatePresence initial={false}>
+              {sent.map((inv) => {
+                const name =
+                  inv.recipient?.name?.replace(/^\[SAMPLE\]\s*/i, "").replace(" (Sample)", "") ||
+                  "Someone";
+                const isPending = inv.status === "pending";
+                const isActing = actingId === inv._id + "cancel";
 
-              const statusBadge =
-                inv.displayStatus === "unavailable" ? (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
-                    Not available right now
-                  </span>
-                ) : inv.status === "pending" ? (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-semibold border border-amber-200 dark:border-amber-800">
-                    Pending
-                  </span>
-                ) : inv.status === "active" ? (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200 dark:border-emerald-800">
-                    Accepted
-                  </span>
-                ) : inv.status === "cancelled" ? (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
-                    Cancelled
-                  </span>
-                ) : inv.status === "expired" ? (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
-                    Expired
-                  </span>
-                ) : (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
-                    {inv.status}
-                  </span>
-                );
+                const statusBadge =
+                  inv.displayStatus === "unavailable" ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
+                      Not available right now
+                    </span>
+                  ) : inv.status === "pending" ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-semibold border border-amber-200 dark:border-amber-800">
+                      Pending
+                    </span>
+                  ) : inv.status === "active" ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200 dark:border-emerald-800">
+                      Accepted
+                    </span>
+                  ) : inv.status === "cancelled" ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
+                      Cancelled
+                    </span>
+                  ) : inv.status === "expired" ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
+                      Expired
+                    </span>
+                  ) : (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
+                      {inv.status}
+                    </span>
+                  );
 
-              return (
-                <div key={inv._id} className="p-4 flex items-center justify-between gap-3 min-h-[64px]">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <PersonAvatar name={name} />
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{name}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        {statusBadge}
-                        <span className="text-[10px] text-slate-400">
-                          {formatRelativeTime(inv.invitedAt)}
-                        </span>
+                return (
+                  <motion.div
+                    key={inv._id}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16, scaleY: 0.92 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.16, ease: "easeOut" }}
+                    style={{ transformOrigin: "top center" }}
+                    className="p-4 flex items-center justify-between gap-3 min-h-[64px]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <PersonAvatar name={name} />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{name}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {statusBadge}
+                          <span className="text-[10px] text-slate-400">
+                            {formatRelativeTime(inv.invitedAt)}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {isPending && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={isActing}
-                      loading={isActing}
-                      onClick={() => actOnInvitation(inv._id, "cancel")}
-                      className="text-xs min-h-[44px] shrink-0"
-                    >
-                      Cancel
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
+                    {isPending && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={isActing}
+                        loading={isActing}
+                        onClick={() => actOnInvitation(inv._id, "cancel")}
+                        className="text-xs min-h-[44px] shrink-0"
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </Card>
         )}
       </div>
